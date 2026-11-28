@@ -3,201 +3,391 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF" id="themeColor">
 <title>케플러 법칙</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%233B5BDB'/%3E%3Cellipse cx='20' cy='20' rx='14' ry='9' fill='none' stroke='%23fff' stroke-opacity='.75' stroke-width='1.8' transform='rotate(-20 20 20)'/%3E%3Ccircle cx='30' cy='16.3' r='4' fill='%23FFD43B'/%3E%3Ccircle cx='6.8' cy='24.8' r='2.6' fill='%23fff'/%3E%3C/svg%3E">
 <!-- 새로고침 때 ①탭이 잠깐 보였다가 바뀌지 않도록, 그리기 전에 주소의 탭(#tab3)을 html[data-tab] 으로 표시 (탭 내용은 css, 탭 버튼은 본문 끝 스크립트, 해제는 switchTab) -->
 <script>(function () { var m = location.hash.match(/^#tab([23])$/); if (m) document.documentElement.setAttribute('data-tab', m[1]); })();</script>
 <style>
+/* ---------- 색 토큰: 밝은 화면(기본) ---------- */
 :root{
-  --bg:#F7F8FA; --panel:#FFFFFF; --line:#E2E5EA; --ink:#1F2328; --sub:#5C636E;
-  --accent:#364FC7; --sun:#FFD43B; --sun-edge:#F08C00; --planet:#1971C2;
-  --orbit:#868E96; --focus:#E03131; --r1:#F5A623; --r2:#C2255C;
-  --peri:#C2255C; --aph:#1971C2; --virtual:#9C36B5;
+  --bg:#F2F4F8; --panel:#FFFFFF; --panel2:#F5F7FA; --line:#E2E6ED; --line2:#C9D0DB;
+  --ink:#1B2030; --sub:#586174; --mute:#98A1B3;
+  --accent:#3B5BDB; --accent-ink:#FFFFFF; --accent-soft:#EEF2FF; --accent-line:#C8D3FF; --seg-on:#FFFFFF;
+  --stage:#FFFFFF; --grid:#E9EDF3; --halo:#FFFFFF;
+  --sun:#FFD43B; --sun-edge:#F08C00;
+  --planet:#1C7ED6; --orbit:#7B8494; --orbit-faint:#CCD2DB;
+  --focus:#E03131; --string:#F59F00;
+  --a:#3B5BDB; --b:#2B8A3E; --c:#E03131;
+  --peri:#C2255C; --aph:#1971C2; --virtual:#9C36B5; --vel:#E8590C;
+  --shadow:0 1px 2px rgba(20,30,60,.05), 0 6px 18px rgba(20,30,60,.05);
+}
+/* ---------- 어두운 화면(우주) ---------- */
+:root[data-theme="dark"]{
+  --bg:#080C17; --panel:#111728; --panel2:#18203A; --line:#252F4E; --line2:#3A4670;
+  --ink:#E9EDF7; --sub:#A6B0C8; --mute:#717C98;
+  --accent:#8CA1FF; --accent-ink:#0A0E1A; --accent-soft:#1B2550; --accent-line:#34438A; --seg-on:#2C3966;
+  --stage:#0A0F1F; --grid:transparent; --halo:#0A0F1F;
+  --planet:#4DABF7; --orbit:#8E99B5; --orbit-faint:#3B4668;
+  --focus:#FF6B6B; --string:#FFC078;
+  --a:#91A7FF; --b:#69DB7C; --c:#FF8787;
+  --peri:#F783AC; --aph:#74C0FC; --virtual:#DA77F2; --vel:#FFA94D;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 html,body{height:100%;}
 body{
-  font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-family:'Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   background:var(--bg); color:var(--ink); overflow:hidden;
-  -webkit-user-select:none; user-select:none;
+  -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
 }
+button{font:inherit; color:inherit;}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
 /* ---------- header ---------- */
 header{
-  height:56px; display:flex; align-items:center; gap:20px;
-  padding:0 20px; background:var(--panel); border-bottom:1px solid var(--line);
+  height:60px; display:flex; align-items:center; gap:18px; position:relative; z-index:20;
+  padding:0 16px; background:var(--panel); border-bottom:1px solid var(--line);
 }
-header h1{font-size:17px; font-weight:700; color:var(--sub); letter-spacing:.02em; white-space:nowrap;}
 /* 제목을 누르면 처음 화면으로 */
-a.brand{color:inherit;text-decoration:none;border-radius:16px;margin:-4px -8px;padding:4px 8px;-webkit-tap-highlight-color:transparent}
+a.brand{display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; border-radius:14px; margin:-4px -8px; padding:4px 8px;}
+a.brand svg{width:36px; height:36px; flex:none;}
+a.brand h1{font-size:18px; font-weight:800; letter-spacing:-.01em; white-space:nowrap; line-height:1.2;}
+a.brand small{display:block; font-size:11.5px; font-weight:500; color:var(--mute); white-space:nowrap; line-height:1.2;}
 @media (hover:hover){ a.brand:hover h1{color:var(--accent)} }   /* 터치 화면에서는 누른 뒤 색이 남지 않게 */
-a.brand:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.tabs{display:flex; gap:6px;}
+.tabs{display:flex; gap:4px; background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:4px;}
 .tabs button{
-  font:inherit; font-size:16px; font-weight:500; color:var(--sub);
-  background:none; border:none; border-radius:8px; padding:9px 16px; cursor:pointer;
+  display:flex; align-items:center; gap:9px; text-align:left; cursor:pointer;
+  background:none; border:none; border-radius:10px; padding:5px 14px 5px 7px; color:var(--sub);
 }
-.tabs button:hover{background:#F1F3F5;}
-.tabs button.active{color:#fff; background:var(--accent); font-weight:700;}
-.spacehint{margin-left:auto; font-size:13px; color:#ADB5BD; white-space:nowrap;}
+.tabs .n{
+  width:27px; height:27px; border-radius:50%; flex:none; display:grid; place-items:center;
+  font-size:14px; font-weight:800; background:var(--line); color:var(--sub);
+}
+.tabs b{display:block; font-size:15px; font-weight:700; line-height:1.2; white-space:nowrap;}
+.tabs i{display:block; font-style:normal; font-size:12px; color:var(--mute); line-height:1.25; white-space:nowrap;}
+@media (hover:hover){ .tabs button:not(.active):hover{background:var(--line);} }
+.tabs button.active{background:var(--accent); color:var(--accent-ink); box-shadow:0 2px 8px rgba(59,91,219,.3);}
+.tabs button.active .n{background:rgba(255,255,255,.26); color:inherit;}
+.tabs button.active i{color:inherit; opacity:.82;}
+.tools{margin-left:auto; display:flex; gap:6px; align-items:center;}
+.iconbtn{
+  width:40px; height:40px; border-radius:11px; border:1px solid var(--line); background:var(--panel);
+  color:var(--sub); display:grid; place-items:center; cursor:pointer; flex:none;
+}
+.iconbtn svg{width:20px; height:20px;}
+@media (hover:hover){ .iconbtn:hover{border-color:var(--accent); color:var(--accent);} }
+.pop{
+  position:absolute; right:16px; top:66px; width:270px; z-index:30;
+  background:var(--panel); border:1px solid var(--line2); border-radius:14px; padding:14px 16px;
+  box-shadow:0 12px 32px rgba(10,20,50,.22); font-size:14.5px; line-height:1.5;
+}
+.pop[hidden]{display:none;}
+.pop h3{font-size:13px; color:var(--sub); margin-bottom:8px;}
+.pop dl{display:grid; grid-template-columns:auto 1fr; gap:6px 12px; align-items:center;}
+.pop kbd{
+  display:inline-block; min-width:26px; text-align:center; font:inherit; font-size:12.5px; font-weight:700;
+  border:1px solid var(--line2); border-bottom-width:2px; border-radius:6px; padding:1px 6px; background:var(--panel2);
+}
+.pop p{margin-top:10px; color:var(--sub); font-size:13px;}
 /* ---------- footer ---------- */
 footer{
-  height:26px; line-height:25px; text-align:center; white-space:nowrap; overflow:hidden;
+  height:28px; line-height:27px; text-align:center; white-space:nowrap; overflow:hidden;
   padding:0 20px; background:var(--panel); border-top:1px solid var(--line);
-  font-size:12px; color:#ADB5BD;
+  font-size:12px; color:var(--mute);
 }
 footer .hub{color:inherit;font-weight:500;white-space:nowrap;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
 footer .hub:hover{color:var(--sub);text-decoration-color:currentColor}
 /* ---------- layout ---------- */
-main{height:calc(100% - 56px - 26px);}
+main{height:calc(100% - 60px - 28px);}
 .tab{display:none; height:100%; padding:14px; gap:14px;}
 .tab.active{display:flex;}
 /* 새로고침 때 주소의 탭(#tab2, #tab3)을 처음부터 보여 줌: head 스크립트가 html[data-tab] 을 붙이고 switchTab 이 뗌 */
 html[data-tab] #panel1{display:none;}
 html[data-tab="2"] #panel2,html[data-tab="3"] #panel3{display:flex;}
 .stage{flex:7; min-width:0; display:flex; flex-direction:column; gap:10px;}
-.stagebox{flex:1; min-height:0; background:var(--panel); border:1px solid var(--line); border-radius:12px; position:relative; overflow:hidden;}
+.stagehead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:46px;}
+.stagehead .hint{font-size:14px; color:var(--sub); line-height:1.45; flex:1 1 200px; min-width:0; padding-left:4px;}
+.stagebox{
+  flex:1; min-height:0; position:relative; overflow:hidden;
+  background-color:var(--stage); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow);
+  background-image:radial-gradient(var(--grid) 1.3px, transparent 1.4px); background-size:22px 22px; background-position:11px 11px;
+}
 .stagebox svg{width:100%; height:100%; display:block; touch-action:none;}
 .panel{
-  flex:3; min-width:290px; max-width:420px; overflow-y:auto;
-  background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px;
-  display:flex; flex-direction:column; gap:14px;
+  flex:3; min-width:310px; max-width:430px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--line2) transparent;
+  display:flex; flex-direction:column; gap:12px; padding:0 2px 2px 0;
 }
-.panel h2{font-size:15px; font-weight:700; color:var(--sub);}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:15px 16px;
+  display:flex; flex-direction:column; gap:12px; box-shadow:var(--shadow); flex:none;
+}
+.card h2{font-size:14px; font-weight:800; color:var(--sub); display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
+.card h2 small{font-weight:500; color:var(--mute); font-size:12.5px;}
+.law{
+  flex:none; border:1px solid var(--accent-line); border-radius:14px; padding:13px 16px;
+  background:linear-gradient(135deg, var(--accent-soft), var(--panel) 85%);
+}
+.law .tag{font-size:12.5px; font-weight:800; color:var(--accent); letter-spacing:.01em;}
+.law p{font-size:16px; line-height:1.5; margin-top:3px; font-weight:500; word-break:keep-all;}
+.law p b{color:var(--accent); font-weight:800;}
 .hr{border-top:1px solid var(--line);}
 /* ---------- controls ---------- */
-.seg{display:inline-flex; background:#F1F3F5; border-radius:9px; padding:3px; gap:2px;}
+.seg{display:inline-flex; background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:3px; gap:2px;}
 .seg button{
-  font:inherit; font-size:16px; font-weight:500; border:none; background:none; color:var(--sub);
-  padding:8px 16px; border-radius:7px; cursor:pointer; white-space:nowrap;
+  font-size:15.5px; font-weight:600; border:none; background:none; color:var(--sub);
+  padding:8px 13px; border-radius:8px; cursor:pointer; white-space:nowrap; min-height:38px;
 }
-.seg button.active{background:#fff; color:var(--accent); font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.seg button.active{background:var(--seg-on); color:var(--accent); font-weight:800; box-shadow:0 1px 3px rgba(0,0,0,.14);}
+.seg.full{display:flex;} .seg.full button{flex:1; padding-left:4px; padding-right:4px;}
 .btn{
-  font:inherit; font-size:16px; font-weight:500; color:var(--ink);
-  background:#fff; border:1px solid #CED4DA; border-radius:9px; padding:9px 14px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  font-size:15.5px; font-weight:600; color:var(--ink); white-space:nowrap; cursor:pointer;
+  background:var(--panel); border:1px solid var(--line2); border-radius:11px; padding:8px 13px; min-height:44px;
 }
-.btn:hover{border-color:var(--accent); color:var(--accent);}
-.btn.primary{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700;}
-.btn.primary:hover{background:#2F44AC; color:#fff;}
-.btn.big{font-size:17px; padding:12px 16px; width:100%;}
-.btn.on{background:#EDF2FF; border-color:var(--accent); color:var(--accent); font-weight:700;}
-.playbtn{width:52px; height:44px; font-size:19px; flex:none;}
+.btn svg{width:18px; height:18px; flex:none;}
+@media (hover:hover){ .btn:hover{border-color:var(--accent); color:var(--accent);} }
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:800;}
+.btn.big{font-size:16.5px; padding:12px 16px; width:100%; flex:none;}
+.btn.sm{font-size:14.5px; padding:6px 10px; min-height:40px;}
+.btn.xs{font-size:13.5px; padding:4px 10px; min-height:34px; border-radius:99px;}
+.h2tools{margin-left:auto; display:flex; gap:5px;}
+.btn.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:800;}
+.btn.play{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:800; min-width:98px;}
+.btn.play.on{background:var(--accent-soft); color:var(--accent);}
+@media (hover:hover){ .btn.primary:hover,.btn.play:not(.on):hover{filter:brightness(1.08); color:var(--accent-ink);} }
 .row{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
 .grow{flex:1;}
-label.chk{display:flex; align-items:center; gap:8px; font-size:16px; cursor:pointer;}
-input[type=checkbox]{width:19px; height:19px; accent-color:var(--accent); cursor:pointer;}
+label.chk{display:flex; align-items:center; gap:8px; font-size:15.5px; cursor:pointer; line-height:1.3;}
+input[type=checkbox]{width:19px; height:19px; accent-color:var(--accent); cursor:pointer; flex:none;}
 /* sliders */
-.sliderblock{display:flex; flex-direction:column; gap:4px;}
+.sliderblock{display:flex; flex-direction:column; gap:2px;}
 .sliderblock .lab{display:flex; justify-content:space-between; align-items:baseline; font-size:15px; color:var(--sub);}
-.sliderblock .lab b{font-size:20px; color:var(--ink); font-variant-numeric:tabular-nums;}
-input[type=range]{
-  -webkit-appearance:none; appearance:none; width:100%; height:34px; background:none; cursor:pointer;
-}
-input[type=range]::-webkit-slider-runnable-track{height:8px; border-radius:4px; background:#DEE2E6;}
+.sliderblock .lab b{font-size:21px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums;}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:34px; background:none; cursor:pointer;}
+input[type=range]::-webkit-slider-runnable-track{height:8px; border-radius:4px; background:var(--line2);}
 input[type=range]::-webkit-slider-thumb{
   -webkit-appearance:none; width:26px; height:26px; border-radius:50%;
-  background:var(--accent); border:3px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.25); margin-top:-9px;
+  background:var(--accent); border:3px solid var(--panel); box-shadow:0 1px 4px rgba(0,0,0,.3); margin-top:-9px;
 }
-input[type=range]::-moz-range-track{height:8px; border-radius:4px; background:#DEE2E6;}
-input[type=range]::-moz-range-thumb{width:24px; height:24px; border-radius:50%; background:var(--accent); border:3px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.25);}
-/* big numbers */
-.bignum{font-size:30px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.25;}
-.numrow{display:flex; justify-content:space-between; align-items:baseline;}
-.numrow .k{font-size:16px; color:var(--sub);}
+input[type=range]::-moz-range-track{height:8px; border-radius:4px; background:var(--line2);}
+input[type=range]::-moz-range-thumb{width:22px; height:22px; border-radius:50%; background:var(--accent); border:3px solid var(--panel); box-shadow:0 1px 4px rgba(0,0,0,.3);}
+/* numbers */
+.bignum{font-size:28px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.2; letter-spacing:-.01em;}
+.numrow{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.numrow .k{font-size:15.5px; color:var(--sub);}
 .sumbox{
-  border:2px solid var(--accent); border-radius:10px; padding:10px 14px; background:#F8F9FF;
+  border:2px solid var(--accent); border-radius:12px; padding:9px 14px; background:var(--accent-soft);
   display:flex; justify-content:space-between; align-items:center; gap:8px;
 }
-.sumbox .bignum{font-size:34px; color:var(--accent);}
-.badge{
-  font-size:13px; font-weight:700; color:#fff; background:var(--accent);
-  border-radius:99px; padding:4px 10px; white-space:nowrap;
-}
-.note{font-size:14px; color:var(--sub); line-height:1.55;}
+.sumbox .k{font-size:15px; color:var(--sub); line-height:1.35;}
+.sumbox .bignum{font-size:32px; color:var(--accent);}
+.badge{font-size:13px; font-weight:800; color:var(--accent-ink); background:var(--accent); border-radius:99px; padding:4px 10px; white-space:nowrap;}
+.note{font-size:14px; color:var(--sub); line-height:1.55; word-break:keep-all;}
 .note b{color:var(--ink);}
-/* sector list */
-.sectors{display:grid; grid-template-columns:1fr; gap:5px; font-variant-numeric:tabular-nums;}
-.sectors .s{display:flex; align-items:center; gap:7px; font-size:16.5px; font-weight:600;}
-.sectors .chip{width:14px; height:14px; border-radius:4px; flex:none;}
-.sectors .t{margin-left:auto; font-size:13.5px; font-weight:500; color:var(--sub);}
+/* 실 막대 (tab1): 연필 위치에 따라 나뉘는 자리만 바뀌고 전체 길이는 그대로 */
+.strbar{display:flex; height:30px; border-radius:8px; overflow:hidden; background:var(--string); font-size:13.5px; font-weight:800; color:#3A2A00;}
+.strbar i{font-style:normal; display:grid; place-items:center; min-width:0; overflow:hidden; white-space:nowrap;}
+.strbar i + i{border-left:3px solid var(--panel);}
+/* 거리 게이지 (tab1 궤도 모드) */
+.gauge{position:relative; height:10px; border-radius:5px; margin:8px 9px 2px; background:linear-gradient(90deg, var(--peri), var(--aph));}
+.gauge i{position:absolute; top:50%; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; background:var(--planet); border:3px solid var(--panel); box-shadow:0 1px 4px rgba(0,0,0,.35);}
+.gaugeends{display:flex; justify-content:space-between; font-size:13px; font-weight:700;}
 /* quantity grid (tab1) */
 .quad{display:grid; grid-template-columns:1fr 1fr; gap:8px 14px;}
 .quad .q{display:flex; flex-direction:column; gap:1px;}
 .quad .q .k{font-size:13.5px; color:var(--sub);}
-.quad .q .v{font-size:23px; font-weight:700; font-variant-numeric:tabular-nums;}
-.samebox{font-size:17px; font-weight:700; color:var(--accent); text-align:center; padding:8px; background:#F8F9FF; border-radius:9px; border:1px solid #DBE4FF;}
+.quad .q .v{font-size:23px; font-weight:800; font-variant-numeric:tabular-nums;}
+.va{color:var(--a);} .vb{color:var(--b);} .vc{color:var(--c);} .vperi{color:var(--peri);} .vaph{color:var(--aph);} .vvel{color:var(--vel);} .vvirt{color:var(--virtual);}
+.samebox{font-size:16.5px; font-weight:800; color:var(--accent); text-align:center; padding:8px; background:var(--accent-soft); border-radius:10px; border:1px solid var(--accent-line);}
+/* sector list (tab2) */
+.sectors{display:grid; grid-template-columns:1fr; gap:3px; font-variant-numeric:tabular-nums;}
+.sectors.two{grid-template-columns:1fr 1fr; gap:3px 12px;}
+.sectors .s{display:flex; align-items:center; gap:7px; font-size:15.5px; font-weight:700; padding:3px 6px; margin:0 -6px; border-radius:8px; cursor:pointer;}
+.sectors .s.hl{background:var(--accent-soft);}
+.sectors .chip{width:13px; height:13px; border-radius:4px; flex:none;}
+.sectors .nm{width:30px; flex:none;}
+.sectors .bar{flex:1; height:9px; border-radius:5px; background:var(--panel2); overflow:hidden; min-width:20px;}
+.sectors .bar i{display:block; height:100%; border-radius:5px;}
+.sectors .t{font-size:12.5px; font-weight:500; color:var(--sub); white-space:nowrap;}
+.sectors.two .t{display:none;}
+/* 근일점·원일점 비교표 (tab2) */
+table.cmp{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums;}
+table.cmp th,table.cmp td{padding:6px 6px; text-align:right; font-size:16px; font-weight:700; border-bottom:1px solid var(--line); white-space:nowrap;}
+table.cmp th{font-size:13px; font-weight:600; color:var(--sub);}
+table.cmp td:first-child{text-align:left; font-size:14.5px;}
+table.cmp tr:last-child td{border-bottom:none;}
+table.cmp td.eq{color:var(--accent); font-size:18px; font-weight:800;}
 /* table (tab3) */
 table.kt{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums;}
-table.kt th,table.kt td{border-bottom:1px solid var(--line); padding:7px 6px; text-align:right; font-size:15.5px; white-space:nowrap;}
-table.kt th{color:var(--sub); font-weight:600; font-size:13.5px; border-bottom:2px solid #CED4DA;}
+table.kt th,table.kt td{border-bottom:1px solid var(--line); padding:6px 6px; text-align:right; font-size:15.5px; white-space:nowrap;}
+table.kt th{color:var(--sub); font-weight:600; font-size:13px; border-bottom:2px solid var(--line2);}
 table.kt td:first-child,table.kt th:first-child{text-align:left;}
-table.kt td.big{font-size:21px; font-weight:800; color:var(--accent);}
-table.kt tr.virtual td{color:var(--virtual);}
-table.kt tr.virtual td.big{color:var(--virtual);}
-.planetchecks{display:grid; grid-template-columns:repeat(4,1fr); gap:5px 8px;}
-.planetchecks label{font-size:15px;}
-details.graph summary{
-  font-size:15px; font-weight:600; color:var(--sub); cursor:pointer; padding:8px 0; list-style-position:inside;
-}
+table.kt td:first-child b{display:flex; align-items:center; gap:6px; font-weight:700;}
+table.kt td:first-child b::before{content:''; width:10px; height:10px; border-radius:50%; background:var(--pc); flex:none;}
+table.kt td small{display:block; font-size:12px; color:var(--mute); padding-left:16px;}
+table.kt td.big{font-size:20px; font-weight:800; color:var(--accent);}
+table.kt tbody tr{cursor:pointer;}
+table.kt tr.virtual td,table.kt tr.virtual td.big{color:var(--virtual);}
+table.kt tr.focus td{background:var(--accent-soft);}
+@media (hover:hover){ table.kt tbody tr:hover td{background:var(--panel2);} table.kt tbody tr.focus:hover td{background:var(--accent-soft);} }
+.planetchecks{display:grid; grid-template-columns:repeat(4,1fr); gap:7px 8px;}
+.planetchecks label{font-size:15px; gap:6px;}
+.planetchecks .dot{width:11px; height:11px; border-radius:50%; flex:none;}
+/* 무대 위 표시 */
 .counter{
-  position:absolute; left:14px; top:12px; font-size:22px; font-weight:700;
-  font-variant-numeric:tabular-nums; color:var(--ink);
-  background:rgba(255,255,255,.88); border:1px solid var(--line); border-radius:9px; padding:6px 12px;
+  position:absolute; left:12px; top:12px; font-size:21px; font-weight:800; line-height:1.3;
+  font-variant-numeric:tabular-nums; color:var(--ink); pointer-events:none;
+  background:color-mix(in srgb, var(--panel) 90%, transparent); border:1px solid var(--line); border-radius:11px; padding:6px 12px;
 }
-.stagehead{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
-/* svg text defaults */
+.counter small{font-size:14px; font-weight:500; color:var(--sub);}
+.counter small b{color:var(--accent);}
+.timechip{margin-left:auto; padding:0 4px; font-size:19px; font-weight:500; color:var(--sub); white-space:nowrap; font-variant-numeric:tabular-nums;}
+.timechip b{font-size:22px; font-weight:800; color:var(--ink);}
+.timechip small{font-size:14px;}
+.toast{
+  position:absolute; left:50%; top:14px; transform:translate(-50%,-8px); opacity:0; pointer-events:none;
+  font-size:16px; font-weight:800; color:var(--accent-ink); background:var(--accent); border-radius:99px; padding:7px 16px;
+  transition:opacity .3s, transform .3s; white-space:nowrap;
+}
+.toast.show{opacity:1; transform:translate(-50%,0);}
+/* ---------- svg ---------- */
 svg text{font-family:inherit;}
-.svglabel{font-size:16px; fill:var(--ink); paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; font-weight:600;}
-.perilab{fill:var(--peri);} .aphlab{fill:var(--aph);}
+.stars{display:none;} :root[data-theme="dark"] .stars{display:block;} .stars circle{fill:#fff;}
+.svglabel{font-size:16px; fill:var(--ink); paint-order:stroke; stroke:var(--halo); stroke-width:4px; stroke-linejoin:round; font-weight:700;}
+.svglabel.sm{font-size:13.5px;} .svglabel.xs{font-size:12.5px; font-weight:500; fill:var(--sub);}
+.t-a{fill:var(--a);} .t-b{fill:var(--b);} .t-c{fill:var(--c);} .t-focus{fill:var(--focus);} .t-mute{fill:var(--mute);}
+.t-planet{fill:var(--planet);} .perilab{fill:var(--peri);} .aphlab{fill:var(--aph);}
+.s-orbit{fill:none; stroke:var(--orbit); stroke-width:2.5;}
+.s-faint{fill:none; stroke:var(--orbit-faint); stroke-width:2; stroke-dasharray:5 6;}
+.s-string{stroke:var(--string); stroke-width:3.5; stroke-linecap:round;}
+.s-axis{stroke:var(--orbit-faint); stroke-width:1.2;}
+.s-rline{stroke:var(--orbit); stroke-width:1.5; stroke-dasharray:4 4;}
+.dash{fill:none; stroke-width:2.5; stroke-dasharray:7 6;} .dash.thin{stroke-width:2; stroke-dasharray:3 4;}
+.c-a{stroke:var(--a);} .c-b{stroke:var(--b);} .c-c{stroke:var(--c);}
+.f-center{fill:var(--sub);} .f-focus{fill:var(--focus);}
+.pin-s{stroke:var(--focus); stroke-width:3;} .pin-h{fill:var(--focus); stroke:rgba(0,0,0,.25); stroke-width:1.5;} .pin-p{fill:var(--focus);}
+.xmark line{stroke:var(--mute); stroke-width:2.5; stroke-linecap:round;}
+.sun-glow{fill:var(--sun); opacity:.16;} .sun-body{fill:var(--sun); stroke:var(--sun-edge); stroke-width:3;} .sun-ray{stroke:var(--sun-edge); stroke-width:3; stroke-linecap:round;}
+.planet-dot{fill:var(--planet); stroke:var(--halo); stroke-width:2.5;}
+.arr-dir line{stroke:#4DABF7;} .arr-dir polygon{fill:#4DABF7;}
+.arr-vel line{stroke:var(--vel);} .arr-vel polygon{fill:var(--vel);}
+.sec{transition:opacity .2s;} .sec.dim{opacity:.14 !important;}
 .pulse{animation:pulse .8s ease;}
+/* 폰처럼 좁은 화면: 무대 글자를 키움 (스크립트의 COMPACT 가 svg 에 compact 를 붙이고 그림도 타원에 맞춰 잘라 보여 줌) */
+svg.compact .svglabel{font-size:22px;} svg.compact .svglabel.sm{font-size:19px;} svg.compact .svglabel.xs{font-size:17px;}
+svg.compact .pulse{animation:none;}
 @keyframes pulse{0%{font-size:16px;}40%{font-size:22px;}100%{font-size:16px;}}
-@media (max-width:1100px){
-  .panel{min-width:260px;}
-  .bignum{font-size:26px;} .sumbox .bignum{font-size:29px;}
-  header{gap:10px; padding:0 10px;} .tabs button{padding:8px 10px; font-size:15px;}
-  .spacehint{display:none;}
+/* tab3 */
+.orb{fill:none; stroke:var(--orbit-faint); stroke-width:1.5;} .orb.hl{stroke:var(--accent); stroke-width:2.5;}
+.s-start{stroke:var(--mute); stroke-width:1.2; stroke-dasharray:2 5;}
+.p3{cursor:pointer;} .p3 .ring{fill:none; stroke:var(--accent); stroke-width:2.5;} .p3 .body{stroke:var(--halo); stroke-width:2;}
+/* 그래프 */
+.gbox{--halo:var(--panel);}
+.gbox svg{width:100%; height:100%; display:block;}
+.g-grid{stroke:var(--line); stroke-width:1;} .g-axis{stroke:var(--sub); stroke-width:1.5;}
+.g-tick{font-size:12px; fill:var(--sub);} .g-title{font-size:13.5px; fill:var(--ink); font-weight:700;}
+.g-line{stroke:#FA5252; stroke-width:2;} .g-linelab{fill:#FA5252; font-size:13.5px;}
+.g-guide{stroke:var(--accent); stroke-width:1.5; stroke-dasharray:4 4; fill:none;}
+.g-pt{stroke:var(--panel); stroke-width:1.5; cursor:pointer;}
+.g-curve{fill:none; stroke-width:2.5; stroke-linejoin:round;} .g-curve.v{stroke:var(--vel);} .g-curve.r{stroke:var(--planet);}
+.g-cur{stroke:var(--panel); stroke-width:2;} .g-cur.v{fill:var(--vel);} .g-cur.r{fill:var(--planet);}
+.g-curline{stroke:var(--mute); stroke-width:1; stroke-dasharray:3 3;}
+/* ③탭 조작 막대가 한 줄에 들어가도록 글자를 줄임 */
+@media (max-width:1400px){ #panel3 .stagehead .lbl,.timechip small{display:none;} }
+/* ---------- 조금 좁은 화면 ---------- */
+@media (max-width:1180px){
+  header{gap:10px; padding:0 12px;}
+  a.brand small{display:none;}
+  .tabs button{padding:5px 10px 5px 6px; gap:7px;}
+  .tabs b{font-size:14px;} .tabs i{font-size:11px;}
+  .panel{min-width:290px;}
+  .bignum{font-size:25px;} .sumbox .bignum{font-size:28px;}
 }
 /* ---------- 모바일 세로(좁은 화면): 무대 위 · 패널 아래로 세로 배치 ---------- */
 @media (max-width:760px), ((orientation:portrait) and (max-width:1024px)){
   html,body{height:auto; min-height:100%;}
   body{overflow:auto; -webkit-overflow-scrolling:touch;}
-  header{height:auto; flex-wrap:wrap; gap:6px 10px; padding:8px 10px;}
-  header h1{width:100%; font-size:15px;}
-  header a.brand{width:calc(100% + 16px);}   /* 제목 링크가 한 줄을 다 차지해 탭이 아래 줄로 가도록 (좌우 -8px 여백만큼 더함) */
-  .tabs{width:100%; gap:4px;}
-  .tabs button{flex:1 1 0; min-width:0; padding:7px 4px; font-size:13.5px; line-height:1.3; white-space:normal; word-break:keep-all;}
+  header{height:auto; flex-wrap:wrap; gap:8px 10px; padding:8px 10px;}
+  a.brand svg{width:30px; height:30px;}
+  a.brand h1{font-size:16px;}
+  .tools{gap:4px;} .iconbtn{width:36px; height:36px;}
+  #fsBtn{display:none;}
+  .pop{top:52px; right:10px;}
+  .tabs{order:3; width:100%; gap:3px;}
+  .tabs button{flex:1 1 0; min-width:0; padding:6px 4px; gap:6px; justify-content:center;}
+  .tabs .n{width:22px; height:22px; font-size:12.5px;}
+  .tabs b{font-size:13.5px;} .tabs i{font-size:11px;}
   main{height:auto;}
   .tab{height:auto; padding:10px; gap:10px;}
   .tab.active,html[data-tab="2"] #panel2,html[data-tab="3"] #panel3{flex-direction:column;}
   .stage{flex:none !important; width:100%; gap:8px;}
-  .stagehead{gap:8px;}
-  .stagehead .note{font-size:13px; flex:1 1 100%;}
-  .stagebox{flex:none; width:100%; aspect-ratio:1000/620; min-height:0;}
+  .stagehead{gap:6px; min-height:0;}
+  .stagehead .hint{font-size:13px; flex:1 1 100%; padding-left:2px;}
+  .stagehead .lbl{display:none;}
+  .stagehead .btn.play{min-width:0;}
+  .seg button{padding:7px 10px; font-size:14.5px;}
+  .stagebox{flex:none; width:100%; aspect-ratio:1000/620; min-height:0; max-height:72vh; border-radius:14px;}
   #panel3 .stagebox{aspect-ratio:760/660;}
-  .stagebox svg{width:100%; height:100%;}
-  .counter{left:8px; top:8px; font-size:16px; padding:4px 8px; max-width:calc(100% - 16px); line-height:1.35;}
-  .counter span{font-size:12px !important;}
-  .panel{
-    flex:none !important; width:100%; min-width:0; max-width:none !important;
-    overflow:visible; padding:14px;
-  }
-  .bignum{font-size:26px;} .sumbox .bignum{font-size:30px;}
+  .counter{left:8px; top:8px; font-size:15px; padding:4px 9px; max-width:calc(100% - 16px);}
+  .counter small{font-size:11.5px;}
+  .toast{font-size:14px; top:auto; bottom:10px;}
+  .panel{flex:none !important; width:100%; min-width:0; max-width:none !important; overflow:visible; padding:0;}
+  .card{padding:14px;}
+  .bignum{font-size:25px;} .sumbox .bignum{font-size:28px;}
   .sumbox .k{white-space:nowrap;}
   .quad .q .v{font-size:21px;}
-  .planetchecks{grid-template-columns:repeat(3,1fr);}
-  table.kt th,table.kt td{padding:6px 4px; font-size:13.5px;}
-  table.kt td.big{font-size:17px;}
+  .planetchecks{grid-template-columns:repeat(4,auto); justify-content:space-between;}
+  .planetchecks label{font-size:14px;}
+  table.kt th,table.kt td{padding:6px 3px; font-size:13.5px;}
+  table.kt td.big{font-size:16.5px;}
   footer{height:auto; padding:8px 12px; text-align:center; white-space:normal; line-height:1.4;}
 }
+/* 폰 세로: 설정을 만지는 동안에도 그림이 보이게 ①②탭 무대를 위에 붙여 둠 */
+@media (max-width:760px) and (min-height:640px), (orientation:portrait) and (max-width:1024px) and (min-height:640px){
+  #panel1 .stage,#panel2 .stage{position:sticky; top:0; z-index:5; background:var(--bg); margin:-10px -10px 0; padding:10px 10px 8px; width:auto;}
+}
+@media (max-width:560px){
+  #panel1 .stagebox{aspect-ratio:656/596;} #panel2 .stagebox{aspect-ratio:656/620;} #panel3 .stagebox{aspect-ratio:648/632;}
+  .tabs .lbl2,.counter .lbl2{display:none;}
+  .timechip{flex:1 1 100%; margin-left:2px; font-size:14.5px;} .timechip b{font-size:17px;} .timechip small{display:inline; font-size:13px;}
+  #t3play span{display:none;} #t3play{min-width:0;}
+  .g-tick{font-size:13.5px;}
+}
+@media (max-width:420px){
+  a.brand small{display:none;}
+  .planetchecks{grid-template-columns:repeat(4,auto);}
+  .planetchecks label{font-size:13.5px; gap:4px;}
+}
+@media (prefers-reduced-motion:reduce){ .toast,.sec{transition:none;} .pulse{animation:none;} }
 </style>
 </head>
 <body>
 <header>
-  <a class="brand" id="homeLink" href="#" title="처음 화면으로" aria-label="케플러 법칙 — 처음 화면으로"><h1>케플러 법칙</h1></a>
-  <nav class="tabs">
-    <button id="tabbtn1" class="active">① 제1법칙 · 타원 궤도</button>
-    <button id="tabbtn2">② 제2법칙 · 면적 속도 일정</button>
-    <button id="tabbtn3">③ 제3법칙 · 조화 법칙</button>
+  <a class="brand" id="homeLink" href="#" title="처음 화면으로" aria-label="케플러 법칙 — 처음 화면으로">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--accent)"/><ellipse cx="20" cy="20" rx="14" ry="9" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" transform="rotate(-20 20 20)"/><circle cx="30" cy="16.3" r="4" fill="#FFD43B"/><circle cx="6.8" cy="24.8" r="2.6" fill="#fff"/></svg>
+    <div><h1>케플러 법칙</h1><small>행성의 운동 시뮬레이터</small></div>
+  </a>
+  <nav class="tabs" aria-label="법칙 선택">
+    <button id="tabbtn1" class="active"><span class="n">1</span><span><b>제1법칙</b><i>타원 궤도 법칙</i></span></button>
+    <button id="tabbtn2"><span class="n">2</span><span><b>제2법칙</b><i>면적 속도 일정<span class="lbl2"> 법칙</span></i></span></button>
+    <button id="tabbtn3"><span class="n">3</span><span><b>제3법칙</b><i>조화 법칙</i></span></button>
   </nav>
-  <span class="spacehint">Space = 재생/정지</span>
+  <div class="tools">
+    <button class="iconbtn" id="helpBtn" title="단축키 안내" aria-label="단축키 안내" aria-expanded="false"></button>
+    <button class="iconbtn" id="themeBtn" title="어두운 화면" aria-label="어두운 화면으로 바꾸기"></button>
+    <button class="iconbtn" id="fsBtn" title="전체 화면 (F)" aria-label="전체 화면"></button>
+  </div>
+  <div class="pop" id="helpPop" hidden>
+    <h3>키보드 단축키</h3>
+    <dl>
+      <dt><kbd>Space</kbd></dt><dd>재생 / 정지</dd>
+      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>법칙 탭 이동</dd>
+      <dt><kbd>R</kbd></dt><dd>처음부터 (지우기)</dd>
+      <dt><kbd>F</kbd></dt><dd>전체 화면</dd>
+    </dl>
+    <p>왼쪽 위 제목을 누르면 처음 화면으로 돌아갑니다.</p>
+  </div>
 </header>
 <main>
 
@@ -210,118 +400,172 @@ svg text{font-family:inherit;}
         <button id="t1modeDraw" class="active">작도 모드</button>
         <button id="t1modeOrbit">궤도 모드</button>
       </div>
-      <span class="note" id="t1hint">✏️ 연필을 드래그하여 직접 타원을 그려 보세요. 압정(초점)은 좌우로 드래그.</span>
+      <button class="btn play" id="t1play"></button>
+      <div class="seg" id="t1speedSeg" style="display:none">
+        <button class="t1speed" data-s="0.5">0.5×</button>
+        <button class="t1speed active" data-s="1">1×</button>
+        <button class="t1speed" data-s="2">2×</button>
+      </div>
+      <button class="btn" id="t1reset" data-icon="reset" title="처음부터 (R)"><span class="lbl" id="t1resetLbl">지우기</span></button>
+      <span class="hint" id="t1hint">연필을 끌어 직접 타원을 그려 보세요. 압정(초점)은 좌우로 끌 수 있습니다.</span>
     </div>
-    <div class="stagebox"><svg id="svg1" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="stagebox">
+      <svg id="svg1" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="타원 작도와 행성의 타원 궤도"></svg>
+      <div class="toast" id="t1done">타원 완성! r₁ + r₂ 는 끝까지 10.0</div>
+    </div>
   </div>
 
   <!-- 작도 모드 패널 -->
   <aside class="panel" id="t1panelDraw">
-    <h2>실로 타원 그리기 (교과서 179쪽 탐구)</h2>
-    <div class="numrow"><span class="k">r₁ (연필–F₁)</span><span class="bignum" id="t1r1">6.3</span></div>
-    <div class="numrow"><span class="k">r₂ (연필–F₂)</span><span class="bignum" id="t1r2">3.7</span></div>
-    <div class="sumbox">
-      <span class="k" style="font-size:16px;color:var(--sub)">실 전체 길이<br>r₁ + r₂</span>
-      <span class="bignum" id="t1rsum">10.0</span>
-      <span class="badge">항상 일정!</span>
+    <div class="law"><div class="tag">케플러 제1법칙 · 타원 궤도 법칙</div>
+      <p>행성은 <b>태양을 한 초점으로 하는 타원 궤도</b>를 따라 공전한다.</p></div>
+    <div class="card">
+      <h2>실로 타원 그리기 <small>교과서 179쪽 탐구</small></h2>
+      <div class="numrow"><span class="k">r₁ (연필–F₁)</span><span class="bignum" id="t1r1">6.3</span></div>
+      <div class="numrow"><span class="k">r₂ (연필–F₂)</span><span class="bignum" id="t1r2">3.7</span></div>
+      <div class="strbar" aria-hidden="true"><i id="t1bar1" style="flex:6.3">r₁</i><i id="t1bar2" style="flex:3.7">r₂</i></div>
+      <div class="sumbox">
+        <span class="k">실 전체 길이<br>r₁ + r₂ = 2a</span>
+        <span class="bignum" id="t1rsum">10.0</span>
+        <span class="badge">항상 일정!</span>
+      </div>
+      <div class="note">타원은 <b>두 초점에서의 거리의 합이 일정한 점</b>들의 모임입니다.</div>
     </div>
-    <div class="row">
-      <button class="btn" id="t1auto">▶ 자동 작도</button>
-      <span class="note grow">직접 그리다가 자동으로 돌릴 수도 있어요.</span>
+    <div class="card">
+      <h2>타원의 기본량</h2>
+      <div class="quad">
+        <div class="q"><span class="k">장반경(긴반지름) a</span><span class="v va" id="t1qa">5.0</span></div>
+        <div class="q"><span class="k">단반경(짧은반지름) b</span><span class="v vb" id="t1qb">4.0</span></div>
+        <div class="q"><span class="k">초점 거리 c</span><span class="v vc" id="t1qc">3.0</span></div>
+        <div class="q"><span class="k">이심률 e = c/a</span><span class="v" id="t1eDraw">0.60</span></div>
+      </div>
+      <div class="sliderblock">
+        <div class="lab"><span>이심률 e (압정 사이 간격)</span><b id="t1eDrawLab">0.60</b></div>
+        <input type="range" id="t1eDrawSlider" min="0" max="0.9" step="0.01" value="0.6" aria-label="이심률">
+      </div>
+      <div class="row">
+        <button class="btn sm grow t1epre" data-e="0">e = 0</button>
+        <button class="btn sm grow t1epre" data-e="0.6">e = 0.6</button>
+        <button class="btn sm grow t1epre" data-e="0.8">e = 0.8</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="t1overlay"> 겹쳐 보기 (e = 0 · 0.6 · 0.8 비교)</label>
+      <label class="chk"><input type="checkbox" id="t1abc" checked> a · b · c 보조선 표시</label>
     </div>
-    <div class="hr"></div>
-    <h2>타원의 기본량</h2>
-    <div class="quad">
-      <div class="q"><span class="k">장반경(긴반지름) a</span><span class="v" style="color:var(--accent)" id="t1qa">5.0</span></div>
-      <div class="q"><span class="k">단반경(짧은반지름) b</span><span class="v" style="color:#2F9E44" id="t1qb">4.0</span></div>
-      <div class="q"><span class="k">초점 거리 c</span><span class="v" style="color:var(--focus)" id="t1qc">3.0</span></div>
-      <div class="q"><span class="k">이심률 e = c/a</span><span class="v" id="t1eDraw">0.60</span></div>
-    </div>
-    <div class="hr"></div>
-    <h2>이심률 프리셋 (a 고정)</h2>
-    <div class="row">
-      <button class="btn grow t1epre" data-e="0">e = 0</button>
-      <button class="btn grow t1epre" data-e="0.6">e = 0.6</button>
-      <button class="btn grow t1epre" data-e="0.8">e = 0.8</button>
-    </div>
-    <label class="chk"><input type="checkbox" id="t1overlay"> 겹쳐 보기 (e = 0 · 0.6 · 0.8 비교)</label>
-    <label class="chk"><input type="checkbox" id="t1abc" checked> a · b · c 보조선 표시</label>
-    <div class="hr"></div>
     <button class="btn primary big" id="t1toOrbit">태양을 초점에 놓기 → 궤도 모드</button>
   </aside>
 
   <!-- 궤도 모드 패널 -->
   <aside class="panel" id="t1panelOrbit" style="display:none">
-    <h2>행성의 타원 궤도 (그림 Ⅲ-22)</h2>
-    <div class="row">
-      <button class="btn playbtn" id="t1play">▶</button>
-      <span class="note grow">태양을 초점에 두고 공전 — 근일점에서 빨라집니다.</span>
+    <div class="law"><div class="tag">케플러 제1법칙 · 타원 궤도 법칙</div>
+      <p>행성은 <b>태양을 한 초점으로 하는 타원 궤도</b>를 따라 공전한다.</p></div>
+    <div class="card">
+      <h2>행성의 타원 궤도 <small>그림 Ⅲ-22</small></h2>
+      <div class="sliderblock">
+        <div class="lab"><span>이심률 e</span><b id="t1eLab">0.60</b></div>
+        <input type="range" id="t1eSlider" min="0" max="0.9" step="0.01" value="0.6" aria-label="이심률">
+      </div>
+      <div class="row">
+        <button class="btn sm grow t1planetpre" data-e="0.206">수성 0.206</button>
+        <button class="btn sm grow t1planetpre" data-e="0.017">지구 0.017</button>
+        <button class="btn sm grow t1planetpre" data-e="0.093">화성 0.093</button>
+      </div>
+      <div class="note">실제 행성의 이심률(표 Ⅲ-3): 지구·화성 궤도는 타원이지만 <b>거의 원</b>으로 보입니다.</div>
+      <div class="note" id="t1e09note" style="display:none">e = 0.9여도 <b>찌그러진 타원</b>이지 직선이 아닙니다. (e = 1이면 포물선)</div>
+      <label class="chk"><input type="checkbox" id="t1comp" checked> 구성 요소 표시 (O·반지름·초점)</label>
     </div>
-    <div class="sliderblock">
-      <div class="lab"><span>이심률 e</span><b id="t1eLab">0.60</b></div>
-      <input type="range" id="t1eSlider" min="0" max="0.9" step="0.01" value="0.6">
+    <div class="card">
+      <h2>궤도 이심률 <small>학습지</small></h2>
+      <div class="quad">
+        <div class="q"><span class="k">긴반지름 a</span><span class="v va" id="t1oa">5.0</span></div>
+        <div class="q"><span class="k">짧은반지름 b</span><span class="v vb" id="t1ob">4.0</span></div>
+        <div class="q"><span class="k">초점 거리 c</span><span class="v vc" id="t1oc">3.0</span></div>
+        <div class="q"><span class="k">이심률 e = c/a</span><span class="v" id="t1eOrbit">0.60</span></div>
+      </div>
+      <div class="note" id="t1eFormula">e = c/a = √(a²−b²)/a = 3.0 / 5.0 = <b>0.60</b></div>
     </div>
-    <h2>실제 행성 이심률 (표 Ⅲ-3)</h2>
-    <div class="row">
-      <button class="btn grow t1planetpre" data-e="0.206">수성 0.206</button>
-      <button class="btn grow t1planetpre" data-e="0.017">지구 0.017</button>
-      <button class="btn grow t1planetpre" data-e="0.093">화성 0.093</button>
+    <div class="card">
+      <h2>태양까지의 거리</h2>
+      <div class="numrow"><span class="k">지금 태양–행성 거리 r</span><span class="bignum" id="t1rNow" style="color:var(--planet)">2.0</span></div>
+      <div>
+        <div class="gauge" aria-hidden="true"><i id="t1gauge" style="left:0%"></i></div>
+        <div class="gaugeends"><span class="vperi">근일점 <span id="t1qPeri">2.0</span></span><span class="vaph">원일점 <span id="t1qAph">8.0</span></span></div>
+      </div>
+      <div class="note">근일점 거리 = a(1−e), 원일점 거리 = a(1+e). 두 거리를 더하면 <b>긴지름 2a</b>입니다.</div>
     </div>
-    <div class="note">지구·화성 궤도는 타원이지만 <b>거의 원</b>으로 보입니다.</div>
-    <label class="chk"><input type="checkbox" id="t1comp" checked> 구성 요소 표시 (O·반지름·초점)</label>
-    <div class="hr"></div>
-    <h2>궤도 이심률 (학습지)</h2>
-    <div class="quad">
-      <div class="q"><span class="k">긴반지름 a</span><span class="v" style="color:var(--accent)" id="t1oa">5.0</span></div>
-      <div class="q"><span class="k">짧은반지름 b</span><span class="v" style="color:#2F9E44" id="t1ob">4.0</span></div>
-      <div class="q"><span class="k">초점 거리 c</span><span class="v" style="color:var(--focus)" id="t1oc">3.0</span></div>
-      <div class="q"><span class="k">이심률 e = c/a</span><span class="v" id="t1eOrbit">0.60</span></div>
-    </div>
-    <div class="note" id="t1eFormula">e = c/a = √(a²−b²)/a = 3.0 / 5.0 = <b>0.60</b></div>
-    <div class="hr"></div>
-    <div class="numrow"><span class="k">근일점 거리 a(1−e)</span><span class="bignum" id="t1qPeri" style="color:var(--peri)">2.0</span></div>
-    <div class="numrow"><span class="k">원일점 거리 a(1+e)</span><span class="bignum" id="t1qAph" style="color:var(--aph)">8.0</span></div>
-    <div class="note" id="t1e09note" style="display:none">e = 0.9여도 <b>찌그러진 타원</b>이지 직선이 아닙니다. (e = 1이면 포물선)</div>
   </aside>
 </section>
 
 <!-- ================= TAB 2 ================= -->
 <section id="panel2" class="tab">
   <div class="stage">
-    <div class="stagebox">
-      <svg id="svg2" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet"></svg>
-      <div class="counter">⏱ <span id="t2time">0.0</span>초
-        <span style="font-size:15px; font-weight:500; color:var(--sub)">/ 공전 주기 12초 · <b style="color:var(--accent)">Δt = 1.5초</b>마다 부채꼴 1개</span>
-      </div>
-    </div>
-  </div>
-  <aside class="panel">
-    <h2>면적 속도 일정 (그림 Ⅲ-24)</h2>
-    <div class="row">
-      <button class="btn playbtn" id="t2play">▶</button>
+    <div class="stagehead">
+      <button class="btn play" id="t2play"></button>
+      <button class="btn" id="t2step" data-icon="step" title="다음 부채꼴 하나만 그리기"><span class="lbl">한 구간</span></button>
       <div class="seg">
         <button class="t2speed" data-s="0.5">0.5×</button>
         <button class="t2speed active" data-s="1">1×</button>
         <button class="t2speed" data-s="2">2×</button>
       </div>
-      <button class="btn" id="t2clear">부채꼴 지우기</button>
+      <button class="btn" id="t2clear" data-icon="reset" title="처음부터 (R)"><span class="lbl">처음부터</span></button>
     </div>
-    <div class="sliderblock">
-      <div class="lab"><span>이심률 e</span><b id="t2eLab">0.60</b></div>
-      <input type="range" id="t2eSlider" min="0" max="0.8" step="0.01" value="0.6">
+    <div class="stagebox">
+      <svg id="svg2" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="같은 시간 동안 쓸고 간 부채꼴 면적"></svg>
+      <div class="counter"><span id="t2time">0.0</span>초
+        <small>/ 공전 주기 12초<span class="lbl2"> · <b>Δt = <span id="t2dtLab">1.5</span>초</b>마다 부채꼴 1개</span></small>
+      </div>
     </div>
-    <div class="row">
-      <button class="btn grow" id="t2mercury">수성 궤도로 보기 (e = 0.206)</button>
+  </div>
+  <aside class="panel">
+    <div class="law"><div class="tag">케플러 제2법칙 · 면적 속도 일정 법칙</div>
+      <p>태양과 행성을 잇는 선분은 <b>같은 시간 동안 같은 면적</b>을 쓸고 지나간다.</p></div>
+    <div class="card">
+      <h2>궤도 설정 <small>그림 Ⅲ-24</small></h2>
+      <div class="sliderblock">
+        <div class="lab"><span>이심률 e</span><b id="t2eLab">0.60</b></div>
+        <input type="range" id="t2eSlider" min="0" max="0.8" step="0.01" value="0.6" aria-label="이심률">
+      </div>
+      <div class="row">
+        <button class="btn sm grow t2epre" data-e="0">원 (e = 0)</button>
+        <button class="btn sm grow t2epre" data-e="0.206">수성 0.206</button>
+        <button class="btn sm grow t2epre" data-e="0.6">e = 0.6</button>
+      </div>
+      <div class="row">
+        <span class="note" style="flex:none">시간 간격 Δt</span>
+        <div class="seg full grow" id="t2nsecSeg">
+          <button class="t2nsec" data-n="6">2초</button>
+          <button class="t2nsec active" data-n="8">1.5초</button>
+          <button class="t2nsec" data-n="12">1초</button>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="t2vec" checked> 속도 벡터 표시</label>
     </div>
-    <label class="chk"><input type="checkbox" id="t2vec" checked> 속도 벡터 표시</label>
-    <div class="hr"></div>
-    <div class="numrow"><span class="k">공전 속도 (원일점 = 1 기준)</span><span class="bignum" id="t2vNow" style="color:var(--focus)">1.00×</span></div>
-    <div class="note">근일점 속도 = <b id="t2vPeri">4.00×</b> (= (1+e)/(1−e))</div>
-    <div class="hr"></div>
-    <h2>부채꼴 면적 — 같은 시간 Δt = 1.5초 (= P/8)</h2>
-    <div class="sectors" id="t2list"></div>
-    <div class="samebox" id="t2same" style="display:none">→ 같은 시간, 같은 면적!</div>
-    <div class="note" id="t2dev"></div>
+    <div class="card">
+      <h2>부채꼴 면적 <small>같은 시간 Δt = <span id="t2dtLab2">1.5</span>초 (= P/<span id="t2nLab">8</span>)</small></h2>
+      <div class="sectors" id="t2list"></div>
+      <div class="samebox" id="t2same" style="display:none">같은 시간, 같은 면적!</div>
+      <div class="note" id="t2dev"></div>
+    </div>
+    <div class="card">
+      <h2>공전 속도 <small>원일점 속도 = 1 기준</small></h2>
+      <div class="numrow"><span class="k">지금 속도</span><span class="bignum vvel" id="t2vNow">1.00×</span></div>
+      <div class="row">
+        <div class="seg full grow" id="t2graphSeg">
+          <button class="t2graph active" data-g="v">속도 – 시간 그래프</button>
+          <button class="t2graph" data-g="r">거리 – 시간 그래프</button>
+        </div>
+      </div>
+      <div class="gbox" style="width:100%; aspect-ratio:360/182">
+        <svg id="svg2g" viewBox="0 0 360 182" role="img" aria-label="한 주기 동안의 속도 또는 거리 변화 그래프"></svg>
+      </div>
+      <table class="cmp">
+        <thead><tr><th></th><th>거리 r</th><th>속도 v</th><th>r × v</th></tr></thead>
+        <tbody>
+          <tr><td class="vperi">근일점</td><td id="t2rp">2.0</td><td id="t2vp">4.00×</td><td class="eq" id="t2rvp">8.0</td></tr>
+          <tr><td class="vaph">원일점</td><td id="t2ra">8.0</td><td id="t2va">1.00×</td><td class="eq" id="t2rva">8.0</td></tr>
+        </tbody>
+      </table>
+      <div class="note">태양에 <b>가까울수록 빠르고 멀수록 느립니다.</b> 근일점과 원일점에서 r × v 가 같아서, 같은 시간에 쓸고 가는 면적이 같아집니다.</div>
+    </div>
   </aside>
 </section>
 
@@ -329,43 +573,60 @@ svg text{font-family:inherit;}
 <section id="panel3" class="tab">
   <div class="stage" style="flex:5.5">
     <div class="stagehead">
-      <button class="btn playbtn" id="t3play">▶</button>
-      <div class="seg" id="t3zoomSeg">
-        <button id="t3zoomIn" class="active">내행성 보기</button>
-        <button id="t3zoomAll">전체 보기</button>
+      <button class="btn play" id="t3play"></button>
+      <div class="seg" id="t3speedSeg" title="빠르기">
+        <button class="t3speed active" data-s="1">1×</button>
+        <button class="t3speed" data-s="5">5×</button>
+        <button class="t3speed" data-s="25">25×</button>
       </div>
-      <button class="btn" id="t3reset">처음부터</button>
+      <div class="seg" id="t3zoomSeg">
+        <button id="t3zoomIn" class="active"><span class="lbl">안쪽 </span>확대</button>
+        <button id="t3zoomAll">전체<span class="lbl"> 보기</span></button>
+      </div>
+      <button class="btn" id="t3reset" data-icon="reset" title="처음부터 (R)"><span class="lbl">처음부터</span></button>
+      <span class="timechip">경과 시간 <b id="t3time">0.0</b>년 <small>· 지구 1년 = <span id="t3rate">5초</span></small></span>
     </div>
     <div class="stagebox">
-      <svg id="svg3" viewBox="0 0 760 660" preserveAspectRatio="xMidYMid meet"></svg>
-      <div class="counter">경과 시간: <span id="t3time">0.0</span>년</div>
+      <svg id="svg3" viewBox="0 0 760 660" preserveAspectRatio="xMidYMid meet" role="img" aria-label="행성의 공전 시뮬레이션"></svg>
     </div>
   </div>
   <aside class="panel" style="flex:4.5; max-width:560px">
-    <h2>행성 선택</h2>
-    <div class="planetchecks" id="t3checks"></div>
-    <div class="hr"></div>
-    <h2>P² – a³ 그래프 (그림 Ⅲ-25): 모든 행성이 기울기 1 직선 위에!</h2>
-    <div style="width:100%; aspect-ratio:480/400">
-      <svg id="svg3g" viewBox="0 0 480 400" style="width:100%; height:100%; touch-action:auto"></svg>
+    <div class="law"><div class="tag">케플러 제3법칙 · 조화 법칙</div>
+      <p>행성의 <b>공전 주기의 제곱(P²)</b>은 <b>궤도 긴반지름의 세제곱(a³)</b>에 비례한다.</p></div>
+    <div class="card">
+      <h2 style="align-items:center">행성 선택
+        <span class="h2tools">
+          <button class="btn xs t3quick" data-q="inner" title="수성·금성·지구·화성">지구형</button>
+          <button class="btn xs t3quick" data-q="outer" title="목성·토성·천왕성·해왕성">목성형</button>
+          <button class="btn xs t3quick" data-q="all">모두</button>
+        </span></h2>
+      <div class="planetchecks" id="t3checks"></div>
     </div>
-    <div class="hr"></div>
-    <h2>조화 법칙: 모든 행성에서 a³/P² = 일정 (표 Ⅲ-1 · Ⅲ-3)</h2>
-    <table class="kt">
-      <thead><tr><th>행성</th><th>a (AU)</th><th>P (년)</th><th>a³</th><th>P²</th><th>a³/P²</th></tr></thead>
-      <tbody id="t3tbody"></tbody>
-    </table>
-    <div class="hr"></div>
-    <div class="row">
-      <button class="btn grow" id="t3addVirtual">＋ 가상 행성 추가</button>
-    </div>
-    <div id="t3virtualCtl" style="display:none">
-      <div class="sliderblock">
-        <div class="lab"><span style="color:var(--virtual);font-weight:700">가상 행성 &nbsp;a (AU)</span><b id="t3vaLab" style="color:var(--virtual)">4.0</b></div>
-        <input type="range" id="t3vaSlider" min="0.2" max="40" step="0.1" value="4">
+    <div class="card">
+      <h2>P² – a³ 그래프 <small>그림 Ⅲ-25 · 모든 행성이 기울기 1 직선 위에!</small></h2>
+      <div class="gbox" style="width:100%; aspect-ratio:480/345">
+        <svg id="svg3g" viewBox="0 0 480 345" role="img" aria-label="P 제곱과 a 세제곱의 로그 그래프"></svg>
       </div>
-      <div class="numrow"><span class="k">공전 주기 P = √a³</span><span class="bignum" id="t3vP" style="color:var(--virtual)">8.0년</span></div>
-      <div class="note">긴반지름 a만 알면 공전 주기 P를 알 수 있습니다!</div>
+      <div class="note" id="t3gcap" style="display:none"></div>
+    </div>
+    <div class="card">
+      <h2>조화 법칙 <small>표 Ⅲ-1 · Ⅲ-3 · 모든 행성에서 a³/P² = 일정 · 행을 누르면 강조</small></h2>
+      <table class="kt">
+        <thead><tr><th>행성</th><th>a (AU)</th><th>P (년)</th><th>a³</th><th>P²</th><th>a³/P²</th></tr></thead>
+        <tbody id="t3tbody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>가상 행성으로 확인하기</h2>
+      <button class="btn" id="t3addVirtual">＋ 가상 행성 추가</button>
+      <div id="t3virtualCtl" style="display:none; flex-direction:column; gap:10px">
+        <div class="sliderblock">
+          <div class="lab"><span class="vvirt" style="font-weight:700">가상 행성의 긴반지름 a (AU)</span><b id="t3vaLab" class="vvirt">4.0</b></div>
+          <input type="range" id="t3vaSlider" min="0.2" max="40" step="0.1" value="4" aria-label="가상 행성의 긴반지름">
+        </div>
+        <div class="numrow"><span class="k">공전 주기 P = √a³</span><span class="bignum vvirt" id="t3vP">8.0년</span></div>
+        <div class="note">긴반지름 a만 알면 공전 주기 P를 알 수 있습니다!</div>
+      </div>
     </div>
   </aside>
 </section>
@@ -436,6 +697,7 @@ function polyCentroid(pts){
 /* ================================================================ */
 
 const SVGNS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
 function el(name, attrs, parent){
   const n = document.createElementNS(SVGNS, name);
   if(attrs) for(const k in attrs) n.setAttribute(k, attrs[k]);
@@ -449,6 +711,7 @@ function fmtAuto(x){
   if(x >= 10) return x.toFixed(2);
   return x.toFixed(3);
 }
+const subNum = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);   // 아래 첨자 숫자 (S₁₂)
 function ellipsePath(cx, cy, rx, ry, phi0, phi1, n){
   n = n || 90;
   let d = '';
@@ -459,53 +722,104 @@ function ellipsePath(cx, cy, rx, ry, phi0, phi1, n){
   }
   return d;
 }
+// 어두운 화면에서만 보이는 별 (자리는 매번 같게)
+function addStars(svg, w, h, n){
+  const g = el('g', {class:'stars'}, svg);
+  let s = 20260101;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for(let i = 0; i < n; i++)
+    el('circle', {cx:(rnd()*w).toFixed(0), cy:(rnd()*h).toFixed(0), r:(0.5 + rnd()*1.1).toFixed(1), opacity:(0.2 + rnd()*0.6).toFixed(2)}, g);
+}
 // 태양 그리기 (광선 포함)
 function drawSun(parent, r){
   const g = el('g', {}, parent);
+  el('circle', {r:r*2.1, class:'sun-glow'}, g);
   for(let i = 0; i < 12; i++){
     const a = i * Math.PI/6;
     el('line', {x1:Math.cos(a)*(r+3), y1:Math.sin(a)*(r+3),
-                x2:Math.cos(a)*(r+9), y2:Math.sin(a)*(r+9),
-                stroke:'#F08C00','stroke-width':3,'stroke-linecap':'round'}, g);
+                x2:Math.cos(a)*(r+9), y2:Math.sin(a)*(r+9), class:'sun-ray'}, g);
   }
-  el('circle', {r:r, fill:'#FFD43B', stroke:'#F08C00','stroke-width':3}, g);
+  el('circle', {r:r, class:'sun-body'}, g);
   return g;
 }
-function drawArrow(g, x, y, dx, dy, len, color, w){
+// 화살표 (색은 g 의 class 로 정함: arr-dir · arr-vel)
+function drawArrow(g, x, y, dx, dy, len, w){
   // (dx,dy)=단위벡터
   const x2 = x + dx*len, y2 = y + dy*len;
   const hw = 5 + w, hl = 9 + w*2;
   const px = -dy, py = dx;
   g.innerHTML = '';
-  el('line', {x1:x, y1:y, x2:x2 - dx*hl*0.6, y2:y2 - dy*hl*0.6, stroke:color, 'stroke-width':w}, g);
+  el('line', {x1:x, y1:y, x2:x2 - dx*hl*0.6, y2:y2 - dy*hl*0.6, 'stroke-width':w}, g);
   el('polygon', {points:
     (x2)+','+(y2)+' '+
     (x2 - dx*hl + px*hw)+','+(y2 - dy*hl + py*hw)+' '+
-    (x2 - dx*hl - px*hw)+','+(y2 - dy*hl - py*hw), fill:color}, g);
+    (x2 - dx*hl - px*hw)+','+(y2 - dy*hl - py*hw)}, g);
+}
+// 폰처럼 좁은 화면(COMPACT): 무대 그림을 타원에 맞춰 잘라 크게 보여 주고 글자도 키움 (css 의 svg.compact)
+const compactMQ = matchMedia('(max-width:560px)');
+let COMPACT = compactMQ.matches;
+function setView(svg, box){
+  if(svg.getAttribute('viewBox') !== box) svg.setAttribute('viewBox', box);
+  svg.classList.toggle('compact', COMPACT);
+}
+// 근일점·원일점 라벨: 넓은 화면은 꼭짓점 옆에 가로로, 좁은 화면은 자리가 없어 세로로 한 글자씩 (앞 세 글자만)
+function sideLabel(t, txt, x, y, side){   // side: +1 오른쪽 꼭짓점, −1 왼쪽 꼭짓점
+  if(!COMPACT){
+    t._key = null;
+    t.setAttribute('text-anchor', side > 0 ? 'start' : 'end');
+    t.setAttribute('x', x + side*10); t.setAttribute('y', y + 5);
+    if(t.firstElementChild || t.textContent !== txt) t.textContent = txt;
+    return;
+  }
+  const xx = x + side*24, key = txt + '|' + xx + '|' + y;
+  if(t._key === key) return;
+  t._key = key;
+  t.setAttribute('text-anchor', 'middle'); t.removeAttribute('x'); t.removeAttribute('y');
+  t.textContent = '';
+  txt.slice(0, 3).split('').forEach((ch, i) => { el('tspan', {x:xx, y:y - 18 + i*25}, t).textContent = ch; });
+}
+/* ---------- 아이콘 ---------- */
+const ic = body => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+const ICON = {
+  play:  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12.4-7.4a1 1 0 0 0 0-1.72L8.5 3.74A1 1 0 0 0 7 4.6z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="4.6" height="16" rx="1.3" fill="currentColor"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.3" fill="currentColor"/></svg>',
+  reset: ic('<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>'),
+  step:  ic('<polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/><line x1="19" y1="5" x2="19" y2="19"/>'),
+  sun:   ic('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/>'),
+  moon:  ic('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'),
+  help:  ic('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'),
+  full:  ic('<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>'),
+  unfull:ic('<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>')
+};
+document.querySelectorAll('[data-icon]').forEach(b => b.insertAdjacentHTML('afterbegin', ICON[b.dataset.icon]));
+function setPlayBtn(btn, playing, labPlay, labPause){
+  btn.innerHTML = (playing ? ICON.pause : ICON.play) + '<span>' + (playing ? labPause : labPlay) + '</span>';
+  btn.classList.toggle('on', playing);
+  btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+}
+// 여러 버튼 중 하나만 선택된 모양으로
+function pick(selector, btn){
+  document.querySelectorAll(selector).forEach(x => x.classList.toggle('active', x === btn));
 }
 
 /* ================================================================
-   전역 탭 관리
+   전역: 탭 · 처음 화면 · 테마 · 전체 화면 · 단축키
    ================================================================ */
 const tabs = {cur:1};
 function switchTab(n){
   document.documentElement.removeAttribute('data-tab');   // 처음 표시(html[data-tab])를 거두고 .active 로만 보여 줌
   if(tabs.cur === n) return;
-  // 떠나는 탭 자동 일시정지
-  if(tabs.cur === 1) T1.setPlay(false);
-  if(tabs.cur === 2) T2.setPlay(false);
-  if(tabs.cur === 3) T3.setPlay(false);
+  MODS[tabs.cur].pause();   // 떠나는 탭 자동 일시정지
   tabs.cur = n;
   for(let i = 1; i <= 3; i++){
-    document.getElementById('panel'+i).classList.toggle('active', i === n);
-    document.getElementById('tabbtn'+i).classList.toggle('active', i === n);
+    $('panel'+i).classList.toggle('active', i === n);
+    $('tabbtn'+i).classList.toggle('active', i === n);
   }
   // 새로고침해도 보던 탭이 열리게 주소 끝에 탭 번호를 적어 둠 (#tab3). ①탭은 주소를 깨끗하게 둠. 방문 기록은 늘리지 않음
   try { history.replaceState(null, '', n === 1 ? location.pathname + location.search : '#tab' + n); } catch(e){ /* 주소를 못 바꾸는 환경이면 그냥 둠 */ }
+  scrollTo(0, 0); document.body.scrollTop = 0;
 }
-for(let i = 1; i <= 3; i++){
-  document.getElementById('tabbtn'+i).addEventListener('click', () => switchTab(i));
-}
+for(let i = 1; i <= 3; i++) $('tabbtn'+i).addEventListener('click', () => switchTab(i));
 // 제목을 누르면 처음 화면으로: ① 제1법칙 탭 · 작도 모드
 // (이심률, 그려 둔 궤적, 재생 위치, ②③ 탭의 설정·행성 선택은 그대로 둠)
 function goHome(){
@@ -513,61 +827,109 @@ function goHome(){
   T1.home();
   scrollTo(0, 0); document.body.scrollTop = 0;   // 좁은 화면에서 스크롤한 경우 맨 위로
 }
-document.getElementById('homeLink').addEventListener('click', ev => { ev.preventDefault(); goHome(); });
+$('homeLink').addEventListener('click', ev => { ev.preventDefault(); goHome(); });
+
+// 밝은 화면 ↔ 어두운 화면 (저장하지 않고 페이지 변수로만 유지)
+function setTheme(dark){
+  const root = document.documentElement;
+  if(dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+  const b = $('themeBtn');
+  b.innerHTML = dark ? ICON.sun : ICON.moon;
+  b.title = dark ? '밝은 화면' : '어두운 화면';
+  b.setAttribute('aria-label', dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기');
+  $('themeColor').setAttribute('content', dark ? '#111728' : '#FFFFFF');
+}
+$('themeBtn').addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') !== 'dark'));
+setTheme(false);
+
+// 전체 화면 (전자칠판·빔 프로젝터용). 지원하지 않는 브라우저에서는 버튼을 숨김
+const fsOK = !!document.documentElement.requestFullscreen;
+function toggleFull(){
+  if(!fsOK) return;
+  if(document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+}
+$('fsBtn').innerHTML = ICON.full;
+if(!fsOK) $('fsBtn').style.display = 'none';
+$('fsBtn').addEventListener('click', toggleFull);
+document.addEventListener('fullscreenchange', () => { $('fsBtn').innerHTML = document.fullscreenElement ? ICON.unfull : ICON.full; });
+
+// 단축키 안내
+$('helpBtn').innerHTML = ICON.help;
+function setHelp(open){
+  $('helpPop').hidden = !open;
+  $('helpBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+$('helpBtn').addEventListener('click', ev => { ev.stopPropagation(); setHelp($('helpPop').hidden); });
+document.addEventListener('click', ev => {
+  if(!$('helpPop').hidden && !$('helpPop').contains(ev.target)) setHelp(false);
+  const b = ev.target.closest && ev.target.closest('button');
+  if(b) b.blur();   // 누른 버튼에 초점이 남아 Space 가 그 버튼을 다시 누르지 않게
+});
+
 document.addEventListener('keydown', ev => {
-  if(ev.code === 'Space' && !/INPUT|TEXTAREA/.test(ev.target.tagName)){
-    ev.preventDefault();
-    if(tabs.cur === 1) T1.togglePlay();
-    if(tabs.cur === 2) T2.togglePlay();
-    if(tabs.cur === 3) T3.togglePlay();
+  if(ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const t = ev.target;
+  if(t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'range')) return;
+  if(ev.code === 'Space'){ ev.preventDefault(); MODS[tabs.cur].togglePlay(); }
+  else if(ev.code === 'KeyR') MODS[tabs.cur].reset();
+  else if(ev.code === 'KeyF') toggleFull();
+  else if(ev.code === 'Escape') setHelp(false);
+  else {
+    const m = /^(?:Digit|Numpad)([1-3])$/.exec(ev.code);
+    if(m) switchTab(+m[1]);
   }
 });
-document.addEventListener('click', ev => { if(ev.target.tagName === 'BUTTON') ev.target.blur(); });
 
 /* ================================================================
    TAB 1 — 제1법칙 · 타원 궤도
    ================================================================ */
 const T1 = (() => {
-  const svg = document.getElementById('svg1');
-  const CX = 500, CY = 300, SCALE = 56, A = 5;      // a = 5 → r1+r2 = 10.0
+  const svg = $('svg1');
+  const CX = 500, CY = 310, SCALE = 56, A = 5;      // a = 5 → r1+r2 = 10.0
+  const EMAX = 0.9, PERIOD = 10;                    // 궤도 모드: 1× 에서 공전 10초
+  const HINT_DRAW = $('t1hint').textContent;
+  const HINT_ORBIT = '한쪽 초점에 태양이 놓였습니다. 다른 초점(×)은 비어 있습니다.';
   const st = {
     mode:'draw',            // 'draw' | 'orbit'
     e:0.6,                  // 현재 이심률
     phi:0.8,                // 작도 모드: 연필의 매개변수각
     traceStart:0.8, traceEnd:0.8,   // 그려진 궤적 범위
     autoDraw:false,         // 작도 모드 연필 자동 회전 (기본: 직접 드래그)
+    done:false,             // 타원 한 바퀴를 다 그렸는가
     M:0,                    // 궤도 모드: 평균 근점이각
-    playing:false,
+    playing:false, speed:1,
     dragging:null,
     lastPulse:''
   };
   // --- SVG 구조 ---
+  addStars(svg, 1000, 620, 90);
   const gOverlay = el('g', {}, svg);
   const gAux     = el('g', {}, svg);          // a,b,c 보조선
   const gOrbitEl = el('g', {}, svg);          // 타원(회색)
-  const ellipseFaint = el('path', {fill:'none', stroke:'#D4D8DE', 'stroke-width':2, 'stroke-dasharray':'5 6'}, gOrbitEl);
-  const trace = el('path', {fill:'none', stroke:'#868E96', 'stroke-width':2.5}, gOrbitEl);
-  const gStr = el('g', {}, svg);              // 실 2가닥
+  const ellipseFaint = el('path', {class:'s-faint'}, gOrbitEl);
+  const trace = el('path', {class:'s-orbit'}, gOrbitEl);
+  const gStr = el('g', {}, svg);
   // 실은 한 가닥 — 두 구간 모두 같은 색, r₁·r₂는 라벨로만 구분
-  const str1 = el('line', {stroke:'#F5A623','stroke-width':3.5,'stroke-linecap':'round'}, gStr);
-  const str2 = el('line', {stroke:'#F5A623','stroke-width':3.5,'stroke-linecap':'round'}, gStr);
-  const str1lab = el('text', {class:'svglabel', fill:'#1F2328'}, gStr);
-  const str2lab = el('text', {class:'svglabel', fill:'#1F2328'}, gStr);
+  const str1 = el('line', {class:'s-string'}, gStr);
+  const str2 = el('line', {class:'s-string'}, gStr);
+  const str1lab = el('text', {class:'svglabel'}, gStr);
+  const str2lab = el('text', {class:'svglabel'}, gStr);
   // 압정(초점)
   function makePin(){
     const g = el('g', {cursor:'ew-resize'}, svg);
-    el('circle', {r:22, fill:'transparent'}, g);                    // 터치 히트영역
-    el('line', {x1:0,y1:0,x2:0,y2:-13,stroke:'#E03131','stroke-width':3}, g);
-    el('circle', {cy:-17, r:7.5, fill:'#E03131', stroke:'#B02525','stroke-width':1.5}, g);
-    el('circle', {r:3.4, fill:'#E03131'}, g);
+    el('circle', {r:24, fill:'transparent'}, g);                    // 터치 히트영역
+    el('line', {x1:0, y1:0, x2:0, y2:-13, class:'pin-s'}, g);
+    el('circle', {cy:-17, r:8, class:'pin-h'}, g);
+    el('circle', {r:3.4, class:'pin-p'}, g);
     return g;
   }
   const pin1 = makePin(), pin2 = makePin();
-  const pin1lab = el('text', {class:'svglabel', fill:'#E03131'}, svg);
-  const pin2lab = el('text', {class:'svglabel', fill:'#E03131'}, svg);
+  const pin1lab = el('text', {class:'svglabel t-focus', 'text-anchor':'middle'}, svg);
+  const pin2lab = el('text', {class:'svglabel t-focus', 'text-anchor':'middle'}, svg);
   // 연필
   const gPencil = el('g', {cursor:'grab'}, svg);
-  el('circle', {r:20, fill:'transparent'}, gPencil);
+  el('circle', {r:24, fill:'transparent'}, gPencil);
   const pencilIcon = el('g', {}, gPencil);
   pencilIcon.innerHTML =
     '<g transform="rotate(-45)">' +
@@ -576,48 +938,52 @@ const T1 = (() => {
     '<rect x="13" y="-5" width="34" height="10" rx="2" fill="#FFD43B" stroke="#B98A4A" stroke-width="1"/>' +
     '<rect x="47" y="-5" width="7" height="10" rx="2.5" fill="#F783AC"/>' +
     '</g>';
-  const pencilDot = el('circle', {r:5.5, fill:'#343A40'}, gPencil);
+  el('circle', {r:5.5, class:'f-center'}, gPencil);
   // 궤도 모드 요소
   const gOrbitMode = el('g', {style:'display:none'}, svg);
   // 구성 요소(그림 Ⅲ-22): 중심 O, 긴반지름, 짧은반지름, 초점 라벨
   const gComp = el('g', {}, gOrbitMode);
-  const axMajor = el('line', {stroke:'#DEE2E6','stroke-width':1.2}, gComp);
+  const axMajor = el('line', {class:'s-axis'}, gComp);
   // 교과서 그림 Ⅲ-22 방식: 반지름 자체를 축 위에 색 점선으로 표시
-  const aPath = el('path', {stroke:'#364FC7','stroke-width':2.5, fill:'none','stroke-dasharray':'7 6'}, gComp);
-  const bPath = el('path', {stroke:'#2F9E44','stroke-width':2.5, fill:'none','stroke-dasharray':'7 6'}, gComp);
-  const cPath = el('path', {stroke:'#E03131','stroke-width':2.5, fill:'none','stroke-dasharray':'7 6'}, gComp);
-  const oDot = el('circle', {r:3, fill:'#495057'}, gComp);
-  const oLab = el('text', {class:'svglabel', fill:'#495057'}, gComp); oLab.textContent = 'O';
-  const aLab2 = el('text', {class:'svglabel', fill:'#364FC7','text-anchor':'middle'}, gComp);
+  const aPath = el('path', {class:'dash c-a'}, gComp);
+  const bPath = el('path', {class:'dash c-b'}, gComp);
+  const cPath = el('path', {class:'dash c-c'}, gComp);
+  const oDot = el('circle', {r:3.2, class:'f-center'}, gComp);
+  const oLab = el('text', {class:'svglabel', 'text-anchor':'end'}, gComp); oLab.textContent = 'O';
+  const aLab2 = el('text', {class:'svglabel t-a', 'text-anchor':'middle'}, gComp);
   aLab2.textContent = '긴반지름 a';
-  const bLab2 = el('text', {class:'svglabel', fill:'#2F9E44','text-anchor':'start'}, gComp);
+  const bLab2 = el('text', {class:'svglabel t-b', 'text-anchor':'start'}, gComp);
   bLab2.textContent = '짧은반지름 b';
-  const cLab2 = el('text', {class:'svglabel', fill:'#E03131','text-anchor':'middle'}, gComp);
-  const sunFocusLab = el('text', {class:'svglabel', fill:'#E03131','text-anchor':'middle'}, gComp);
+  const cLab2 = el('text', {class:'svglabel t-c', 'text-anchor':'middle'}, gComp);
+  const sunFocusLab = el('text', {class:'svglabel t-focus', 'text-anchor':'middle'}, gComp);
   sunFocusLab.textContent = '초점';
-  const emptyFocus = el('g', {}, gOrbitMode);
-  el('line',{x1:-7,y1:-7,x2:7,y2:7,stroke:'#ADB5BD','stroke-width':2.5},emptyFocus);
-  el('line',{x1:-7,y1:7,x2:7,y2:-7,stroke:'#ADB5BD','stroke-width':2.5},emptyFocus);
-  const emptyLab = el('text',{class:'svglabel', fill:'#ADB5BD','text-anchor':'middle'},gOrbitMode);
+  const rLine = el('line', {class:'s-rline'}, gOrbitMode);       // 태양–행성 선분
+  const emptyFocus = el('g', {class:'xmark'}, gOrbitMode);
+  el('line', {x1:-7, y1:-7, x2:7, y2:7}, emptyFocus);
+  el('line', {x1:-7, y1:7, x2:7, y2:-7}, emptyFocus);
+  const emptyLab = el('text', {class:'svglabel t-mute', 'text-anchor':'middle'}, gOrbitMode);
   emptyLab.textContent = '초점';
   const sunG = drawSun(gOrbitMode, 17);
-  const sunLab = el('text',{class:'svglabel','text-anchor':'middle'},gOrbitMode); sunLab.textContent='태양';
-  const periLab = el('text',{class:'svglabel perilab','text-anchor':'start'},gOrbitMode); periLab.textContent='근일점';
-  const aphLab  = el('text',{class:'svglabel aphlab','text-anchor':'end'},gOrbitMode); aphLab.textContent='원일점';
-  const planetG = el('g',{},gOrbitMode);
-  el('circle',{r:9, fill:'#1971C2', stroke:'#fff','stroke-width':2.5},planetG);
-  const planetArrow = el('g', {}, gOrbitMode);
-  const planetLab = el('text', {class:'svglabel', fill:'#1971C2','text-anchor':'middle'}, gOrbitMode);
+  const sunLab = el('text', {class:'svglabel', 'text-anchor':'middle'}, gOrbitMode); sunLab.textContent = '태양';
+  const periLab = el('text', {class:'svglabel perilab'}, gOrbitMode);
+  const aphLab  = el('text', {class:'svglabel aphlab'}, gOrbitMode);
+  const planetG = el('g', {}, gOrbitMode);
+  el('circle', {r:9.5, class:'planet-dot'}, planetG);
+  const planetArrow = el('g', {class:'arr-dir'}, gOrbitMode);
+  const planetLab = el('text', {class:'svglabel t-planet', 'text-anchor':'middle'}, gOrbitMode);
   planetLab.textContent = '행성';
 
-  const $ = id => document.getElementById(id);
-  const hintDraw = $('t1hint').textContent;          // 처음 열었을 때의 작도 모드 안내 문구
   const c = () => st.e * A * SCALE;                 // 초점 거리(px)
   const b = () => A * Math.sqrt(1 - st.e*st.e);     // 짧은반지름(단위)
 
   function pencilPos(){
-    const bx = b();
-    return [CX + A*SCALE*Math.cos(st.phi), CY - bx*SCALE*Math.sin(st.phi)];
+    return [CX + A*SCALE*Math.cos(st.phi), CY - b()*SCALE*Math.sin(st.phi)];
+  }
+  let doneTimer = 0;
+  function showDone(on){
+    clearTimeout(doneTimer);
+    $('t1done').classList.toggle('show', on);
+    if(on) doneTimer = setTimeout(() => $('t1done').classList.remove('show'), 2800);
   }
 
   function renderDraw(){
@@ -626,12 +992,17 @@ const T1 = (() => {
     // 궤적
     const span = Math.min(st.traceEnd - st.traceStart, 2*Math.PI);
     trace.setAttribute('d', span > 1e-4 ? ellipsePath(CX, CY, apx, bpx, st.traceEnd - span, st.traceEnd, 120) : '');
+    const done = span >= 2*Math.PI - 0.03;
+    if(done !== st.done){ st.done = done; showDone(done); }
     // 압정
     pin1.setAttribute('transform', `translate(${CX - cpx},${CY})`);
     pin2.setAttribute('transform', `translate(${CX + cpx},${CY})`);
-    pin1lab.setAttribute('x', CX - cpx - 8); pin1lab.setAttribute('y', CY + 28);
-    pin2lab.setAttribute('x', CX + cpx - 8); pin2lab.setAttribute('y', CY + 28);
-    pin1lab.textContent = 'F₁'; pin2lab.textContent = 'F₂';
+    const merged = cpx < 16;           // 두 압정이 거의 겹침 → 원
+    pin1lab.style.display = merged ? 'none' : '';
+    const big = COMPACT ? 6 : 0;        // 글자가 큰 좁은 화면에서는 라벨을 조금 더 띄움
+    pin1lab.setAttribute('x', CX - cpx); pin1lab.setAttribute('y', CY + 30 + big);
+    pin2lab.setAttribute('x', CX + cpx); pin2lab.setAttribute('y', CY + 30 + big);
+    pin1lab.textContent = 'F₁'; pin2lab.textContent = merged ? 'F₁ = F₂ (원의 중심)' : 'F₂';
     // 연필 + 실
     const [px, py] = pencilPos();
     gPencil.setAttribute('transform', `translate(${px},${py})`);
@@ -650,6 +1021,8 @@ const T1 = (() => {
     $('t1r1').textContent = fmt(r1, 1);
     $('t1r2').textContent = fmt(r2, 1);
     $('t1rsum').textContent = fmt(r1 + r2, 1);
+    $('t1bar1').style.flex = r1.toFixed(3);
+    $('t1bar2').style.flex = r2.toFixed(3);
     $('t1qa').textContent = fmt(A, 1);
     $('t1qb').textContent = fmt(b(), 1);
     $('t1qc').textContent = fmt(st.e * A, 1);
@@ -657,27 +1030,27 @@ const T1 = (() => {
     // 보조선
     gAux.innerHTML = '';
     if($('t1abc').checked){
-      const mk = (x1,y1,x2,y2,col,txt,tx,ty) => {
-        el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':2,'stroke-dasharray':'3 4'},gAux);
-        const t = el('text',{class:'svglabel',fill:col,x:tx,y:ty},gAux); t.textContent = txt;
+      const mk = (x1, y1, x2, y2, k, txt, tx, ty) => {
+        el('line', {x1, y1, x2, y2, class:'dash thin c-' + k}, gAux);
+        if(txt){ const t = el('text', {class:'svglabel t-' + k, x:tx, y:ty}, gAux); t.textContent = txt; }
       };
-      mk(CX, CY, CX+apx, CY, '#364FC7', 'a', CX+apx/2, CY-8);
-      mk(CX, CY, CX, CY-bpx, '#2F9E44', 'b', CX+8, CY-bpx/2);
-      if(cpx > 6) mk(CX, CY+3, CX+cpx, CY+3, '#E03131', 'c', CX+cpx/2, CY+22);
-      el('circle',{cx:CX, cy:CY, r:3, fill:'#495057'},gAux);
+      mk(CX, CY, CX+apx, CY, 'a', 'a', CX + Math.max(apx*0.72, cpx + 24), CY - 9);
+      mk(CX, CY, CX, CY-bpx, 'b', 'b', CX+9, CY-bpx/2);
+      if(cpx > 6) mk(CX, CY+4, CX+cpx, CY+4, 'c', cpx > (COMPACT ? 70 : 40) ? 'c' : '', CX+cpx/2 - 5, CY+24 + big);
+      el('circle', {cx:CX, cy:CY, r:3.2, class:'f-center'}, gAux);
     }
     // 겹쳐 보기: 현재 오른쪽 초점을 공통 초점으로 e=0/0.6/0.8
     gOverlay.innerHTML = '';
     if($('t1overlay').checked){
       const fx = CX + cpx;
-      [[0,'#2F9E44'],[0.6,'#1971C2'],[0.8,'#9C36B5']].forEach(([e2,col]) => {
+      [[0,'--b'],[0.6,'--aph'],[0.8,'--virtual']].forEach(([e2, v]) => {
         const c2 = e2*A*SCALE, b2 = A*Math.sqrt(1-e2*e2)*SCALE;
-        el('path',{d:ellipsePath(fx - c2, CY, A*SCALE, b2, 0, 2*Math.PI)+'Z',
-                   fill:'none', stroke:col,'stroke-width':2.5, opacity:0.55},gOverlay);
-        const t = el('text',{class:'svglabel', fill:col, x:fx - c2 - A*SCALE + 6, y:CY - 10 - e2*22},gOverlay);
+        el('path', {d:ellipsePath(fx - c2, CY, A*SCALE, b2, 0, 2*Math.PI)+'Z',
+                    fill:'none', style:`stroke:var(${v})`, 'stroke-width':2.5, opacity:0.6}, gOverlay);
+        const t = el('text', {class:'svglabel', style:`fill:var(${v})`, x:fx - c2 - A*SCALE + 6, y:CY - 10 - e2*22}, gOverlay);
         t.textContent = 'e = ' + e2;
       });
-      el('circle',{cx:fx, cy:CY, r:4, fill:'#E03131'},gOverlay);
+      el('circle', {cx:fx, cy:CY, r:4, class:'f-focus'}, gOverlay);
     }
   }
 
@@ -687,12 +1060,13 @@ const T1 = (() => {
     trace.setAttribute('d', ellipsePath(CX, CY, apx, bpx, 0, 2*Math.PI) + 'Z');
     const sx = CX + cpx;   // 태양 = 오른쪽 초점
     sunG.setAttribute('transform', `translate(${sx},${CY})`);
-    sunLab.setAttribute('x', sx); sunLab.setAttribute('y', CY + 46);
+    const big = COMPACT ? 6 : 0;
+    sunLab.setAttribute('x', sx); sunLab.setAttribute('y', CY + 48 + big);
     emptyFocus.setAttribute('transform', `translate(${CX - cpx},${CY})`);
-    emptyLab.setAttribute('x', CX - cpx); emptyLab.setAttribute('y', CY - 18);
+    emptyLab.setAttribute('x', CX - cpx); emptyLab.setAttribute('y', CY - 18 - big/2);
     emptyFocus.style.display = emptyLab.style.display = cpx > 10 ? '' : 'none';
-    periLab.setAttribute('x', CX + apx + 10); periLab.setAttribute('y', CY + 5);
-    aphLab.setAttribute('x', CX - apx - 10);  aphLab.setAttribute('y', CY + 5);
+    sideLabel(periLab, '근일점', CX + apx, CY, 1);
+    sideLabel(aphLab, '원일점', CX - apx, CY, -1);
     // 구성 요소: 장축·단축, 중심 O, 초점 라벨 (그림 Ⅲ-22)
     const showComp = $('t1comp').checked;
     gComp.style.display = showComp ? '' : 'none';
@@ -700,39 +1074,41 @@ const T1 = (() => {
       axMajor.setAttribute('x1', CX - apx); axMajor.setAttribute('y1', CY);
       axMajor.setAttribute('x2', CX + apx); axMajor.setAttribute('y2', CY);
       oDot.setAttribute('cx', CX); oDot.setAttribute('cy', CY);
-      oLab.setAttribute('x', CX - 14); oLab.setAttribute('y', CY - 10);
+      oLab.setAttribute('x', CX - 6); oLab.setAttribute('y', CY - 10);
       // a: O → 원일점 (축 왼쪽 절반을 남색 점선으로 — 이 구간 자체가 긴반지름)
       aPath.setAttribute('d', `M${CX},${CY}L${CX - apx},${CY}`);
-      aLab2.setAttribute('x', CX - apx/2); aLab2.setAttribute('y', CY + 24);
+      aLab2.setAttribute('x', CX - apx/2); aLab2.setAttribute('y', CY + 24 + big);
       // b: O → 아래 꼭짓점 (초록 점선)
       bPath.setAttribute('d', `M${CX},${CY}L${CX},${CY + bpx}`);
       bLab2.setAttribute('x', CX + 11); bLab2.setAttribute('y', CY + bpx*0.62);
       // c: O → 태양(초점) (축 위 해당 구간을 빨간 점선으로)
       cPath.style.display = cLab2.style.display = cpx > 12 ? '' : 'none';
       cPath.setAttribute('d', `M${CX},${CY}L${sx},${CY}`);
-      cLab2.textContent = cpx > 95 ? '초점 거리 c' : 'c';
+      cLab2.textContent = cpx > (COMPACT ? 200 : 95) ? '초점 거리 c' : 'c';
       cLab2.setAttribute('x', (CX + sx)/2); cLab2.setAttribute('y', CY - 10);
-      sunFocusLab.setAttribute('x', sx); sunFocusLab.setAttribute('y', CY - 40);
+      sunFocusLab.setAttribute('x', sx); sunFocusLab.setAttribute('y', CY - 42);
     }
     // 행성 (물리 엔진: 태양 = 초점 원점, 근일점 +x)
     const s = orbitState(A, st.e, st.M);
     const pxs = sx + s.x*SCALE, pys = CY - s.y*SCALE;
     planetG.setAttribute('transform', `translate(${pxs},${pys})`);
+    rLine.setAttribute('x1', sx); rLine.setAttribute('y1', CY);
+    rLine.setAttribute('x2', pxs); rLine.setAttribute('y2', pys);
     // 행성 라벨 + 진행 방향 화살표 (그림 Ⅲ-22의 파란 화살표)
     planetArrow.style.display = planetLab.style.display = showComp ? '' : 'none';
     if(showComp){
-      drawArrow(planetArrow, pxs + s.tx*16, pys - s.ty*16, s.tx, -s.ty, 30, '#4DABF7', 3);
+      drawArrow(planetArrow, pxs + s.tx*16, pys - s.ty*16, s.tx, -s.ty, 30, 3);
       // 라벨은 궤도 바깥쪽(태양 반대 방향)에 배치
       const rl = Math.hypot(pxs - sx, pys - CY) || 1;
       const ox2 = (pxs - sx)/rl, oy2 = (pys - CY)/rl;
-      planetLab.setAttribute('x', pxs + ox2*26); planetLab.setAttribute('y', pys + oy2*26 + 5);
+      planetLab.setAttribute('x', pxs + ox2*(28 + big)); planetLab.setAttribute('y', pys + oy2*(28 + big) + 5 + big/2);
     }
     // 근일점/원일점 통과 강조
     let Mn = st.M % (2*Math.PI); if(Mn < 0) Mn += 2*Math.PI;
     const nearPeri = Mn < 0.12 || Mn > 2*Math.PI - 0.12;
     const nearAph  = Math.abs(Mn - Math.PI) < 0.12;
-    if(nearPeri && st.lastPulse !== 'p'){ periLab.classList.remove('pulse'); void periLab.getBBox; periLab.classList.add('pulse'); st.lastPulse='p'; }
-    else if(nearAph && st.lastPulse !== 'a'){ aphLab.classList.remove('pulse'); void aphLab.getBBox; aphLab.classList.add('pulse'); st.lastPulse='a'; }
+    if(nearPeri && st.lastPulse !== 'p'){ periLab.classList.remove('pulse'); void periLab.getBBox(); periLab.classList.add('pulse'); st.lastPulse = 'p'; }
+    else if(nearAph && st.lastPulse !== 'a'){ aphLab.classList.remove('pulse'); void aphLab.getBBox(); aphLab.classList.add('pulse'); st.lastPulse = 'a'; }
     else if(!nearPeri && !nearAph) st.lastPulse = '';
     // 패널 (학습지: e = c/a = √(a²−b²)/a)
     $('t1oa').textContent = fmt(A, 1);
@@ -742,12 +1118,27 @@ const T1 = (() => {
     $('t1eFormula').innerHTML = st.e < 0.005
       ? 'e = c/a = √(a²−b²)/a = 0 / 5.0 = <b>0</b> → 원!'
       : `e = c/a = √(a²−b²)/a = ${fmt(st.e*A,1)} / ${fmt(A,1)} = <b>${fmt(st.e,2)}</b>`;
-    $('t1qPeri').textContent = fmt(A*(1 - st.e), 1);
-    $('t1qAph').textContent = fmt(A*(1 + st.e), 1);
+    const rp = A*(1 - st.e), ra = A*(1 + st.e);
+    $('t1qPeri').textContent = fmt(rp, 1);
+    $('t1qAph').textContent = fmt(ra, 1);
+    $('t1rNow').textContent = fmt(s.r, 1);
+    $('t1gauge').style.left = (st.e < 0.005 ? 50 : (s.r - rp)/(ra - rp)*100).toFixed(1) + '%';
     $('t1e09note').style.display = st.e >= 0.85 ? '' : 'none';
   }
 
-  function render(){ st.mode === 'draw' ? renderDraw() : renderOrbit(); }
+  function render(){
+    // 좁은 화면에서는 타원 둘레만 잘라 크게 (겹쳐 보기는 옆으로 넓어 전체 그림 그대로)
+    setView(svg, COMPACT && !(st.mode === 'draw' && $('t1overlay').checked) ? '172 14 656 596' : '0 0 1000 620');
+    st.mode === 'draw' ? renderDraw() : renderOrbit();
+  }
+  function updatePlayBtn(){
+    if(st.mode === 'draw') setPlayBtn($('t1play'), st.autoDraw, '자동 작도', '멈춤');
+    else setPlayBtn($('t1play'), st.playing, '재생', '정지');
+  }
+  function syncE(){
+    $('t1eSlider').value = $('t1eDrawSlider').value = st.e;
+    $('t1eLab').textContent = $('t1eDrawLab').textContent = fmt(st.e, 2);
+  }
 
   function setMode(m){
     st.mode = m;
@@ -756,43 +1147,44 @@ const T1 = (() => {
     $('t1modeOrbit').classList.toggle('active', !draw);
     $('t1panelDraw').style.display = draw ? '' : 'none';
     $('t1panelOrbit').style.display = draw ? 'none' : '';
-    $('t1hint').textContent = draw
-      ? '압정(초점)을 좌우로 드래그하고, 연필을 직접 끌어 보세요.'
-      : '한쪽 압정이 태양이 되었습니다. 다른 초점은 × 로 비어 있습니다.';
+    $('t1speedSeg').style.display = draw ? 'none' : '';
+    $('t1resetLbl').textContent = draw ? '지우기' : '처음부터';
+    $('t1hint').textContent = draw ? HINT_DRAW : HINT_ORBIT;
     [gStr, gAux, gOverlay, pin1, pin2, pin1lab, pin2lab, gPencil].forEach(g => g.style.display = draw ? '' : 'none');
     gOrbitMode.style.display = draw ? 'none' : '';
+    st.autoDraw = false;
+    st.playing = !draw;
+    showDone(false);
     // 전환 연출: 태양·행성 스르륵 등장
     if(!draw){
-      st.e = Math.min(st.e, 0.9);
-      $('t1eSlider').value = st.e;
-      $('t1eLab').textContent = fmt(st.e, 2);
       gOrbitMode.style.opacity = 0;
       gOrbitMode.style.transition = 'none';
       requestAnimationFrame(() => {
         gOrbitMode.style.transition = 'opacity 0.5s';
         gOrbitMode.style.opacity = 1;
       });
-      setPlay(true);
-    } else setPlay(false);
+    }
+    updatePlayBtn();
     render();
   }
   function setE(e){
-    st.e = Math.max(0, Math.min(0.93, e));
+    st.e = Math.max(0, Math.min(EMAX, e));
     st.traceStart = st.traceEnd = st.phi;   // 타원이 바뀌면 궤적 초기화
+    syncE();
     render();
   }
-  function setPlay(p){
-    st.playing = p;
-    $('t1play').textContent = p ? '⏸' : '▶';
-  }
-  function setAuto(on){
-    st.autoDraw = on;
-    $('t1auto').textContent = on ? '⏸ 자동 작도 중지' : '▶ 자동 작도';
-    $('t1auto').classList.toggle('on', on);
-  }
   function togglePlay(){
-    if(st.mode === 'draw') setAuto(!st.autoDraw);
-    else setPlay(!st.playing);
+    if(st.mode === 'draw') st.autoDraw = !st.autoDraw;
+    else st.playing = !st.playing;
+    updatePlayBtn();
+  }
+  function pause(){ st.autoDraw = false; st.playing = false; updatePlayBtn(); }
+  // 작도 모드: 그린 선 지우기 / 궤도 모드: 근일점에서 다시
+  function reset(){
+    if(st.mode === 'draw'){ st.autoDraw = false; st.traceStart = st.traceEnd = st.phi; }
+    else st.M = 0;
+    updatePlayBtn();
+    render();
   }
 
   // --- 인터랙션 ---
@@ -803,8 +1195,7 @@ const T1 = (() => {
   }
   function pinDrag(ev){
     const p = svgPoint(ev);
-    const cNew = Math.abs(p.x - CX);
-    setE(Math.min(0.93, cNew / (A*SCALE)));
+    setE(Math.abs(p.x - CX) / (A*SCALE));
   }
   function pencilDrag(ev){
     const p = svgPoint(ev);
@@ -823,6 +1214,7 @@ const T1 = (() => {
       ev.preventDefault();
       st.dragging = kind;
       g.setPointerCapture(ev.pointerId);
+      if(kind === 'pencil') gPencil.setAttribute('cursor', 'grabbing');
     });
   });
   svg.addEventListener('pointermove', ev => {
@@ -830,32 +1222,25 @@ const T1 = (() => {
     ev.preventDefault();
     st.dragging === 'pin' ? pinDrag(ev) : pencilDrag(ev);
   });
-  svg.addEventListener('pointerup', () => st.dragging = null);
-  svg.addEventListener('pointercancel', () => st.dragging = null);
+  const endDrag = () => { st.dragging = null; gPencil.setAttribute('cursor', 'grab'); };
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
 
-  // --- 패널 이벤트 ---
+  // --- 이벤트 ---
   $('t1modeDraw').addEventListener('click', () => setMode('draw'));
   $('t1modeOrbit').addEventListener('click', () => setMode('orbit'));
-  $('t1toOrbit').addEventListener('click', () => setMode('orbit'));
-  document.querySelectorAll('.t1epre').forEach(btn =>
+  $('t1toOrbit').addEventListener('click', () => { setMode('orbit'); scrollTo(0, 0); });
+  $('t1play').addEventListener('click', togglePlay);
+  $('t1reset').addEventListener('click', reset);
+  document.querySelectorAll('.t1speed').forEach(btn =>
+    btn.addEventListener('click', () => { st.speed = parseFloat(btn.dataset.s); pick('.t1speed', btn); }));
+  document.querySelectorAll('.t1epre, .t1planetpre').forEach(btn =>
     btn.addEventListener('click', () => setE(parseFloat(btn.dataset.e))));
+  $('t1eSlider').addEventListener('input', ev => setE(parseFloat(ev.target.value)));
+  $('t1eDrawSlider').addEventListener('input', ev => setE(parseFloat(ev.target.value)));
   $('t1overlay').addEventListener('change', render);
   $('t1abc').addEventListener('change', render);
   $('t1comp').addEventListener('change', render);
-  $('t1eSlider').addEventListener('input', ev => {
-    st.e = parseFloat(ev.target.value);
-    $('t1eLab').textContent = fmt(st.e, 2);
-    render();
-  });
-  document.querySelectorAll('.t1planetpre').forEach(btn =>
-    btn.addEventListener('click', () => {
-      st.e = parseFloat(btn.dataset.e);
-      $('t1eSlider').value = st.e;
-      $('t1eLab').textContent = fmt(st.e, 2);
-      render();
-    }));
-  $('t1play').addEventListener('click', () => setPlay(!st.playing));
-  $('t1auto').addEventListener('click', () => setAuto(!st.autoDraw));
 
   // --- 애니메이션 ---
   function tick(dt){
@@ -867,99 +1252,172 @@ const T1 = (() => {
         render();
       }
     } else if(st.playing){
-      st.M += dt * (2*Math.PI / 10);   // 공전 주기 10초
+      st.M += dt * st.speed * (2*Math.PI / PERIOD);
       render();
     }
   }
-  render();
-  // 제목을 누르면: 작도 모드로 돌리고 안내 문구도 처음 열었을 때의 것으로 (이심률·궤적은 그대로)
-  function home(){
-    if(st.mode !== 'draw') setMode('draw');
-    $('t1hint').textContent = hintDraw;
-  }
-  return {tick, setPlay, togglePlay, home};
+  updatePlayBtn(); syncE(); render();
+  // 제목을 누르면: 작도 모드로 (이심률·궤적은 그대로)
+  function home(){ if(st.mode !== 'draw') setMode('draw'); }
+  return {tick, pause, togglePlay, reset, home, refresh:render};
 })();
 
 /* ================================================================
    TAB 2 — 제2법칙 · 면적 속도 일정
    ================================================================ */
 const T2 = (() => {
-  const svg = document.getElementById('svg2');
-  const CX = 500, CY = 300, SCALE = 55, A = 5, NSEC = 8;
+  const svg = $('svg2'), gsvg = $('svg2g');
+  const CX = 500, CY = 318, SCALE = 55, A = 5;
   const SECCOL = ['#4DABF7','#69DB7C','#FFD43B','#FF8787'];
   const PERIOD = 12;   // 1× 공전 12초
-  const st = {e:0.6, Mtot:0, playing:false, speed:1, sectors:[], showVec:true};
-  const $ = id => document.getElementById(id);
+  const st = {e:0.6, Mtot:0, playing:false, speed:1, nsec:8, sectors:[], showVec:true,
+              stepTarget:null,      // [한 구간]: 이 평균 근점이각까지만 가고 멈춤
+              graph:'v', hl:null};
+  const dM = () => 2*Math.PI / st.nsec;
+  const dtSec = () => PERIOD / st.nsec;
 
+  addStars(svg, 1000, 620, 90);
   const gSec = el('g', {}, svg);
-  const gPartial = el('polygon', {fill:'#4DABF7', opacity:0.3}, svg);
-  const orbitPath = el('path', {fill:'none', stroke:'#868E96','stroke-width':2}, svg);
-  const radiusLine = el('line', {stroke:'#868E96','stroke-width':1.5,'stroke-dasharray':'4 4'}, svg);
+  const gPartial = el('polygon', {opacity:0.3}, svg);
+  const orbitPath = el('path', {class:'s-orbit', style:'stroke-width:2'}, svg);
+  const radiusLine = el('line', {class:'s-rline'}, svg);
   const sunG = drawSun(svg, 19);
-  const sunLab = el('text',{class:'svglabel','text-anchor':'middle'},svg); sunLab.textContent='태양';
-  const periLab = el('text',{class:'svglabel perilab','text-anchor':'start'},svg); periLab.textContent='근일점 (빠름)';
-  const aphLab  = el('text',{class:'svglabel aphlab','text-anchor':'end'},svg); aphLab.textContent='원일점 (느림)';
+  const sunLab = el('text', {class:'svglabel', 'text-anchor':'middle'}, svg); sunLab.textContent = '태양';
+  const periLab = el('text', {class:'svglabel perilab'}, svg);
+  const aphLab  = el('text', {class:'svglabel aphlab'}, svg);
   const gLabels = el('g', {}, svg);
-  const vecG = el('g', {}, svg);
+  const vecG = el('g', {class:'arr-vel'}, svg);
   const planetG = el('g', {}, svg);
-  el('circle',{r:9, fill:'#1971C2', stroke:'#fff','stroke-width':2.5},planetG);
+  el('circle', {r:9.5, class:'planet-dot'}, planetG);
 
   const sunX = () => CX + st.e*A*SCALE;
+  const vAph = () => Math.sqrt(2/(A*(1+st.e)) - 1/A);
 
   function rebuildStatic(){
     const bpx = A*Math.sqrt(1 - st.e*st.e)*SCALE, apx = A*SCALE;
     orbitPath.setAttribute('d', ellipsePath(CX, CY, apx, bpx, 0, 2*Math.PI) + 'Z');
     sunG.setAttribute('transform', `translate(${sunX()},${CY})`);
-    sunLab.setAttribute('x', sunX()); sunLab.setAttribute('y', CY + 50);
-    periLab.setAttribute('x', CX + apx + 10); periLab.setAttribute('y', CY + 5);
-    aphLab.setAttribute('x', CX - apx - 10);  aphLab.setAttribute('y', CY + 5);
-    $('t2vPeri').textContent = fmt((1 + st.e)/(1 - st.e), 2) + '×';
+    setView(svg, COMPACT ? '172 0 656 620' : '0 0 1000 620');
+    sunLab.setAttribute('x', sunX()); sunLab.setAttribute('y', CY + 52 + (COMPACT ? 6 : 0));
+    sideLabel(periLab, '근일점 (빠름)', CX + apx, CY, 1);
+    sideLabel(aphLab, '원일점 (느림)', CX - apx, CY, -1);
+    // 근일점·원일점 비교표 (속도는 원일점 = 1 기준)
+    const rp = A*(1 - st.e), ra = A*(1 + st.e), vp = (1 + st.e)/(1 - st.e);
+    $('t2rp').textContent = fmt(rp, 1); $('t2ra').textContent = fmt(ra, 1);
+    $('t2vp').textContent = fmt(vp, 2) + '×'; $('t2va').textContent = '1.00×';
+    $('t2rvp').textContent = fmt(rp*vp, 1); $('t2rva').textContent = fmt(ra, 1);
   }
   function toScreen(pts){
     const sx = sunX();
     return pts.map(([x,y]) => (sx + x*SCALE).toFixed(1) + ',' + (CY - y*SCALE).toFixed(1)).join(' ');
   }
+  // 목록의 부채꼴 하나를 강조 (나머지는 흐리게)
+  function highlight(k){
+    st.hl = k;
+    st.sectors.forEach(s => {
+      const dim = k != null && s.k !== k;
+      s.g.classList.toggle('dim', dim); s.lg.classList.toggle('dim', dim);
+      s.row.classList.toggle('hl', s.k === k);
+    });
+  }
   function completeSector(k){
-    const dM = 2*Math.PI/NSEC;
-    const pts = sectorPolygon(A, st.e, k*dM, (k+1)*dM, 96);
+    const pts = sectorPolygon(A, st.e, k*dM(), (k+1)*dM(), 96);
     const area = polyArea(pts);
     const [cx0, cy0] = polyCentroid(pts);
     const col = SECCOL[k % SECCOL.length];
-    const poly = el('polygon', {points:toScreen(pts), fill:col, opacity:0.45, stroke:col,'stroke-width':1}, gSec);
+    const name = 'S' + subNum(k + 1);
+    const g = el('g', {class:'sec'}, gSec);
+    el('polygon', {points:toScreen(pts), fill:col, opacity:0.45, stroke:col, 'stroke-width':1}, g);
     const lx = sunX() + cx0*SCALE, ly = CY - cy0*SCALE;
-    const lab = el('text', {class:'svglabel', x:lx, y:ly, 'text-anchor':'middle','font-size':'15px'}, gLabels);
-    lab.textContent = 'S' + '₁₂₃₄₅₆₇₈'[k] + '=' + fmt(area, 1);
-    const lab2 = el('text', {class:'svglabel', x:lx, y:ly + 17, 'text-anchor':'middle','font-size':'12.5px', fill:'#5C636E','font-weight':'500'}, gLabels);
-    lab2.textContent = (PERIOD/NSEC).toFixed(1) + '초';
-    st.sectors.push({k, area, col});
-    renderList();
+    const lg = el('g', {class:'sec'}, gLabels);
+    const lab = el('text', {class:'svglabel' + (st.nsec > 8 ? ' sm' : ''), x:lx, y:ly, 'text-anchor':'middle'}, lg);
+    lab.textContent = name + '=' + fmt(area, 1);
+    if(!COMPACT){   // 좁은 화면에서는 걸린 시간 줄을 빼 덜 복잡하게 (시간은 목록에 있음)
+      const lab2 = el('text', {class:'svglabel xs', x:lx, y:ly + 16, 'text-anchor':'middle'}, lg);
+      lab2.textContent = fmt(dtSec(), 1) + '초';
+    }
+    // 목록 한 줄: 막대 길이 = 면적 (이론값 πab/n 을 가득 찬 길이로)
+    const full = Math.PI * A * A * Math.sqrt(1 - st.e*st.e) / st.nsec;
+    const row = document.createElement('div');
+    row.className = 's';
+    row.innerHTML = `<span class="chip" style="background:${col}"></span><span class="nm">${name}</span>` +
+      `<span class="bar"><i style="width:${Math.min(100, area/full*100).toFixed(1)}%;background:${col}"></i></span>` +
+      `<span>${fmt(area, 2)}</span><span class="t">${fmt(k*dtSec(), 1)}~${fmt((k+1)*dtSec(), 1)}초</span>`;
+    row.addEventListener('pointerenter', ev => { if(ev.pointerType === 'mouse') highlight(k); });
+    row.addEventListener('pointerleave', ev => { if(ev.pointerType === 'mouse') highlight(null); });
+    row.addEventListener('pointerup', ev => { if(ev.pointerType !== 'mouse') highlight(st.hl === k ? null : k); });   // 터치: 눌러서 켜고 끔
+    $('t2list').appendChild(row);
+    st.sectors.push({k, area, col, g, lg, row});
+    if(st.hl != null) highlight(st.hl);
+    renderSummary();
   }
-  function renderList(){
-    const list = $('t2list'); list.innerHTML = '';
-    const dtSec = PERIOD / NSEC;
-    st.sectors.forEach(s => {
-      const d = document.createElement('div');
-      d.className = 's';
-      d.innerHTML = `<span class="chip" style="background:${s.col}"></span>`+
-        `S${'₁₂₃₄₅₆₇₈'[s.k]} = ${fmt(s.area,2)}`+
-        `<span class="t">${fmt(s.k*dtSec,1)} ~ ${fmt((s.k+1)*dtSec,1)}초</span>`;
-      list.appendChild(d);
-    });
-    $('t2same').style.display = st.sectors.length >= 2 ? '' : 'none';
-    if(st.sectors.length >= 2){
+  function renderSummary(){
+    const n = st.sectors.length;
+    $('t2list').classList.toggle('two', st.nsec > 8);
+    $('t2same').style.display = n >= 2 ? '' : 'none';
+    if(n >= 2){
       const areas = st.sectors.map(s => s.area);
-      const mean = areas.reduce((a,b) => a+b, 0) / areas.length;
+      const mean = areas.reduce((a,b) => a+b, 0) / n;
       const dev = Math.max(...areas.map(a => Math.abs(a - mean))) / mean * 100;
-      $('t2dev').textContent = `면적 최대 편차 ${dev.toFixed(2)}% — 걸린 시간은 모두 ${dtSec.toFixed(1)}초로 같음`;
-    } else $('t2dev').textContent = '재생하면 1.5초(공전 주기의 ⅛)마다 쓸고 간 부채꼴이 색칠됩니다.';
+      $('t2dev').textContent = `면적 최대 편차 ${dev.toFixed(2)}% — 걸린 시간은 모두 ${fmt(dtSec(),1)}초로 같음`;
+    } else $('t2dev').textContent = `재생하면 ${fmt(dtSec(),1)}초(공전 주기의 1/${st.nsec})마다 쓸고 간 부채꼴이 색칠됩니다.`;
+    renderBands();
   }
-  function clearSectors(resetM){
-    gSec.innerHTML = ''; gLabels.innerHTML = '';
-    st.sectors = [];
-    gPartial.setAttribute('points','');
-    if(resetM !== false) st.Mtot = 0;
-    renderList();
+  function clearSectors(){
+    gSec.innerHTML = ''; gLabels.innerHTML = ''; $('t2list').innerHTML = '';
+    st.sectors = []; st.hl = null; st.stepTarget = null;
+    gPartial.setAttribute('points', '');
+    st.Mtot = 0;
+    renderSummary();
   }
+
+  // ---- 속도·거리 – 시간 그래프 (한 주기) ----
+  const G = {L:42, R:350, T:28, B:146};
+  let gBands, gCur, gCurLine;
+  const graphVal = s => st.graph === 'v' ? s.v / vAph() : s.r;
+  function rebuildGraph(){
+    gsvg.innerHTML = '';
+    const isV = st.graph === 'v';
+    const lo = isV ? 1 : A*(1 - st.e), hi = isV ? (1 + st.e)/(1 - st.e) : A*(1 + st.e);
+    const ymax = hi * 1.14;
+    G.X = t => G.L + t/PERIOD*(G.R - G.L);
+    G.Y = v => G.B - v/ymax*(G.B - G.T);
+    gBands = el('g', {}, gsvg);
+    for(let t = 0; t <= PERIOD; t += 3){
+      el('line', {x1:G.X(t), y1:G.T, x2:G.X(t), y2:G.B, class:'g-grid'}, gsvg);
+      const tx = el('text', {x:G.X(t), y:G.B + 14, 'text-anchor':'middle', class:'g-tick'}, gsvg);
+      tx.textContent = t + (t === PERIOD ? '초' : '');
+    }
+    (hi - lo > 0.05*hi ? [lo, hi] : [hi]).forEach(v => {
+      el('line', {x1:G.L, y1:G.Y(v), x2:G.R, y2:G.Y(v), class:'g-grid'}, gsvg);
+      const ty = el('text', {x:G.L - 6, y:G.Y(v) + 4, 'text-anchor':'end', class:'g-tick'}, gsvg);
+      ty.textContent = fmt(v, 1);
+    });
+    const t0 = el('text', {x:G.L - 6, y:G.B + 4, 'text-anchor':'end', class:'g-tick'}, gsvg); t0.textContent = '0';
+    el('line', {x1:G.L, y1:G.B, x2:G.R, y2:G.B, class:'g-axis'}, gsvg);
+    el('line', {x1:G.L, y1:G.T, x2:G.L, y2:G.B, class:'g-axis'}, gsvg);
+    [[0,'start','perilab','근일점'],[PERIOD/2,'middle','aphlab','원일점'],[PERIOD,'end','perilab','근일점']].forEach(([t, anc, cls, txt]) => {
+      const a = el('text', {x:G.X(t), y:G.B + 30, 'text-anchor':anc, class:'svglabel sm ' + cls}, gsvg); a.textContent = txt;
+    });
+    let d = '';
+    for(let i = 0; i <= 120; i++){
+      const s = orbitState(A, st.e, i/120 * 2*Math.PI);
+      d += (i ? 'L' : 'M') + G.X(i/120*PERIOD).toFixed(1) + ' ' + G.Y(graphVal(s)).toFixed(1);
+    }
+    el('path', {d, class:'g-curve ' + st.graph}, gsvg);
+    const yt = el('text', {x:G.L, y:G.T - 11, class:'g-title'}, gsvg);   // 곡선과 겹치지 않게 그림 영역 위에
+    yt.textContent = isV ? '속도 (원일점 = 1)' : '태양–행성 거리 r';
+    gCurLine = el('line', {class:'g-curline'}, gsvg);
+    gCur = el('circle', {r:5.5, class:'g-cur ' + st.graph}, gsvg);
+    renderBands();
+  }
+  // 완성된 부채꼴의 시간 구간을 그래프 바탕에 같은 색으로
+  function renderBands(){
+    if(!gBands) return;
+    gBands.innerHTML = '';
+    st.sectors.forEach(s => el('rect', {x:G.X(s.k*dtSec()), y:G.T, width:G.X(dtSec()) - G.X(0), height:G.B - G.T, fill:s.col, opacity:0.22}, gBands));
+  }
+
   function render(){
     const s = orbitState(A, st.e, st.Mtot);
     const sx = sunX();
@@ -967,92 +1425,113 @@ const T2 = (() => {
     planetG.setAttribute('transform', `translate(${px},${py})`);
     radiusLine.setAttribute('x1', sx); radiusLine.setAttribute('y1', CY);
     radiusLine.setAttribute('x2', px); radiusLine.setAttribute('y2', py);
-    // 진행 중 부채꼴
-    const dM = 2*Math.PI/NSEC;
-    if(st.Mtot < 2*Math.PI - 1e-9){
-      const k = Math.floor(st.Mtot / dM);
-      const pts = sectorPolygon(A, st.e, k*dM, st.Mtot, 48);
-      const col = SECCOL[k % SECCOL.length];
-      gPartial.setAttribute('points', toScreen(pts));
-      gPartial.setAttribute('fill', col);
-    } else gPartial.setAttribute('points','');
+    // 진행 중 부채꼴 (첫 공전만)
+    const k = st.sectors.length;
+    if(k < st.nsec && st.Mtot > k*dM() + 1e-6){
+      gPartial.setAttribute('points', toScreen(sectorPolygon(A, st.e, k*dM(), st.Mtot, 48)));
+      gPartial.setAttribute('fill', SECCOL[k % SECCOL.length]);
+    } else gPartial.setAttribute('points', '');
     // 속도 벡터 (vis-viva, 원일점 = 1 기준)
-    const vAph = Math.sqrt(2/(A*(1+st.e)) - 1/A);
-    const vRel = s.v / vAph;
+    const vRel = s.v / vAph();
     vecG.style.display = st.showVec ? '' : 'none';
-    if(st.showVec){
-      // 화면상 접선: y축 반전 주의
-      drawArrow(vecG, px, py, s.tx, -s.ty, 26 * vRel + 12, '#E03131', 3.5);
-    }
+    if(st.showVec) drawArrow(vecG, px, py, s.tx, -s.ty, 26 * vRel + 12, 3.5);   // 화면상 접선: y축 반전 주의
     $('t2vNow').textContent = fmt(vRel, 2) + '×';
-    $('t2time').textContent = fmt(st.Mtot / (2*Math.PI) * PERIOD, 1);
+    const tNow = st.Mtot / (2*Math.PI) * PERIOD;
+    $('t2time').textContent = fmt(tNow, 1);
+    // 그래프 위 현재 위치
+    const gx = G.X(tNow % PERIOD), gy = G.Y(graphVal(s));
+    gCur.setAttribute('cx', gx); gCur.setAttribute('cy', gy);
+    gCurLine.setAttribute('x1', gx); gCurLine.setAttribute('x2', gx);
+    gCurLine.setAttribute('y1', G.B); gCurLine.setAttribute('y2', gy);
   }
   function setE(e){
     st.e = e;
     $('t2eLab').textContent = fmt(e, 2);
     $('t2eSlider').value = e;
     clearSectors();
-    rebuildStatic();
+    rebuildStatic(); rebuildGraph();
+    render();
+  }
+  function setNsec(n){
+    st.nsec = n;
+    $('t2dtLab').textContent = $('t2dtLab2').textContent = fmt(dtSec(), 1);
+    $('t2nLab').textContent = n;
+    clearSectors();
     render();
   }
   function setPlay(p){
     st.playing = p;
-    $('t2play').textContent = p ? '⏸' : '▶';
+    if(!p) st.stepTarget = null;
+    setPlayBtn($('t2play'), p, '재생', '정지');
   }
   const togglePlay = () => setPlay(!st.playing);
+  const pause = () => setPlay(false);
+  function reset(){ clearSectors(); render(); }
+  // 다음 부채꼴 경계까지만 가고 멈춤
+  function step(){
+    st.stepTarget = (Math.floor(st.Mtot / dM() + 1e-9) + 1) * dM();
+    setPlay(true);
+  }
 
   function tick(dt){
     if(!st.playing) return;
-    const prev = st.Mtot;
-    st.Mtot += dt * st.speed * 2*Math.PI / PERIOD;
-    const dM = 2*Math.PI/NSEC;
-    // 이번 프레임에 완성된 부채꼴 확정 (첫 공전만)
-    const kPrev = Math.floor(prev / dM), kNow = Math.floor(Math.min(st.Mtot, 2*Math.PI - 1e-9) / dM);
-    for(let k = kPrev; k < kNow && k < NSEC; k++) completeSector(k);
-    if(prev < 2*Math.PI && st.Mtot >= 2*Math.PI && st.sectors.length < NSEC)
-      for(let k = st.sectors.length; k < NSEC; k++) completeSector(k);
+    if(st.stepTarget != null){
+      st.Mtot += dt * 2.5 * 2*Math.PI / PERIOD;
+      if(st.Mtot >= st.stepTarget){ st.Mtot = st.stepTarget; setPlay(false); }
+    } else st.Mtot += dt * st.speed * 2*Math.PI / PERIOD;
+    // 이번 프레임까지 완성된 부채꼴 확정 (첫 공전만)
+    const done = Math.min(st.nsec, Math.floor(st.Mtot / dM() + 1e-9));
+    while(st.sectors.length < done) completeSector(st.sectors.length);
     render();
   }
 
   // 이벤트
   $('t2play').addEventListener('click', togglePlay);
+  $('t2step').addEventListener('click', step);
+  $('t2clear').addEventListener('click', reset);
   document.querySelectorAll('.t2speed').forEach(btn =>
-    btn.addEventListener('click', () => {
-      st.speed = parseFloat(btn.dataset.s);
-      document.querySelectorAll('.t2speed').forEach(x => x.classList.toggle('active', x === btn));
-    }));
+    btn.addEventListener('click', () => { st.speed = parseFloat(btn.dataset.s); pick('.t2speed', btn); }));
+  document.querySelectorAll('.t2nsec').forEach(btn =>
+    btn.addEventListener('click', () => { pick('.t2nsec', btn); setNsec(parseInt(btn.dataset.n, 10)); }));
+  document.querySelectorAll('.t2graph').forEach(btn =>
+    btn.addEventListener('click', () => { st.graph = btn.dataset.g; pick('.t2graph', btn); rebuildGraph(); render(); }));
+  document.querySelectorAll('.t2epre').forEach(btn =>
+    btn.addEventListener('click', () => setE(parseFloat(btn.dataset.e))));
   $('t2eSlider').addEventListener('input', ev => setE(parseFloat(ev.target.value)));
-  $('t2mercury').addEventListener('click', () => setE(0.206));
-  $('t2clear').addEventListener('click', () => { clearSectors(); render(); });
   $('t2vec').addEventListener('change', ev => { st.showVec = ev.target.checked; render(); });
 
-  rebuildStatic(); renderList(); render();
-  return {tick, setPlay, togglePlay};
+  setPlay(false); rebuildStatic(); rebuildGraph(); renderSummary(); render();
+  return {tick, pause, togglePlay, reset, refresh(){ rebuildStatic(); render(); }};
 })();
 
 /* ================================================================
    TAB 3 — 제3법칙 · 조화 법칙
    ================================================================ */
 const T3 = (() => {
-  const svg = document.getElementById('svg3');
+  const svg = $('svg3'), gsvg = $('svg3g');
   const CX = 380, CY = 330, MAXR = 300;
+  const YEAR_SEC = 5;     // 1× 에서 지구 1년 = 5초
   const PLANETS = [
     {name:'수성', a:0.387,  P:0.241, color:'#868E96', r:5, on:true},
     {name:'금성', a:0.723,  P:0.616, color:'#E8A33D', r:7, on:false},
-    {name:'지구', a:1.000,  P:1.000, color:'#1971C2', r:7, on:true},
+    {name:'지구', a:1.000,  P:1.000, color:'#1C7ED6', r:7, on:true},
     {name:'화성', a:1.524,  P:1.881, color:'#E0533D', r:6, on:true},
     {name:'목성', a:5.203,  P:11.86, color:'#C77B3F', r:11, on:false},
     {name:'토성', a:9.537,  P:29.46, color:'#D9A85C', r:10, on:false},
     {name:'천왕성', a:19.189, P:84.01, color:'#4DABF7', r:8, on:false},
-    {name:'해왕성', a:30.070, P:164.8, color:'#364FC7', r:8, on:false},
+    {name:'해왕성', a:30.070, P:164.8, color:'#4C6EF5', r:8, on:false},
   ];
-  const st = {t:0, playing:false, zoom:'in', virtual:null};  // t = 경과 년수. 지구 1년 = 5초
-  const $ = id => document.getElementById(id);
+  const VIRTUAL = '가상 행성';
+  const st = {t:0, playing:false, speed:1, zoom:'in', virtual:null, focus:null};  // t = 경과 년수, focus = 강조한 행성 이름
 
+  addStars(svg, 760, 660, 90);
+  el('line', {x1:CX, y1:CY, x2:CX + 320, y2:CY, class:'s-start'}, svg);       // 출발선: 몇 바퀴 돌았는지 세는 기준
+  const startLab = el('text', {x:CX + 320, y:CY - 8, 'text-anchor':'end', class:'svglabel xs'}, svg);
+  startLab.textContent = '출발선';
   const gOrbits = el('g', {}, svg);
   const gPlanets = el('g', {}, svg);
   drawSun(svg, 13).setAttribute('transform', `translate(${CX},${CY})`);
-  const hiddenNote = el('text', {x:CX, y:645, 'text-anchor':'middle','font-size':'15px', fill:'#5C636E'}, svg);
+  const noteText = el('text', {x:CX, y:640, 'text-anchor':'middle', class:'svglabel xs'}, svg);
 
   function radiusOf(a, maxA){
     if(st.zoom === 'in') return a * (MAXR / 1.7);
@@ -1063,33 +1542,42 @@ const T3 = (() => {
     if(st.virtual) arr.push(st.virtual);
     return arr;
   }
+  function setFocus(name){
+    st.focus = st.focus === name ? null : name;
+    refresh();
+  }
   function rebuildOrbits(){
     gOrbits.innerHTML = ''; gPlanets.innerHTML = '';
-    const maxA = Math.max(2, ...activePlanets().map(p => p.a));
+    const act = activePlanets();
+    const maxA = Math.max(2, ...act.map(p => p.a));
     const hidden = [];
-    activePlanets().forEach((p, idx) => {
+    act.forEach((p, idx) => {
       const R = radiusOf(p.a, maxA);
-      // 내행성 보기에서 화면 밖 궤도는 그리지 않음 (거대한 호로 잘려 보이는 것 방지)
+      // 안쪽 확대에서 화면 밖 궤도는 그리지 않음 (거대한 호로 잘려 보이는 것 방지)
       if(st.zoom === 'in' && R > 345){ p._g = null; hidden.push(p.name); return; }
-      el('circle', {cx:CX, cy:CY, r:R, fill:'none', stroke:'#DEE2E6','stroke-width':1.5}, gOrbits);
+      const f = st.focus === p.name;
+      el('circle', {cx:CX, cy:CY, r:R, class:'orb' + (f ? ' hl' : '')}, gOrbits);
       // 궤도 라벨: 12시 방향 고리 위에 고정, 좌/우 두 열로 번갈아 배치 (행성을 따라다니지 않음)
+      el('circle', {cx:CX, cy:CY - R, r:3.5, fill:p.color}, gOrbits);
       const left = idx % 2 === 1;
-      const lt = el('text', {class:'svglabel', x: CX + (left ? -10 : 10), y: CY - R + 4,
-                             'text-anchor': left ? 'end' : 'start',
-                             'font-size':'13.5px', fill:p.color}, gOrbits);
+      const lt = el('text', {class:'svglabel sm', x: CX + (left ? -10 : 10), y: CY - R + 4.5,
+                             'text-anchor': left ? 'end' : 'start'}, gOrbits);
       lt.textContent = p.name + '  ' + (p.a < 10 ? p.a.toFixed(2) : p.a.toFixed(1)) + ' AU · '
                      + (p.P < 10 ? p.P.toFixed(2) : Math.round(p.P)) + '년';
-      const g = el('g', {}, gPlanets);
-      el('circle', {r:p.r, fill:p.color, stroke:'#fff','stroke-width':2}, g);
+      const g = el('g', {class:'p3'}, gPlanets);
+      el('circle', {r:18, fill:'transparent'}, g);                 // 터치 히트영역
+      if(f) el('circle', {r:p.r + 5, class:'ring'}, g);
+      el('circle', {r:p.r, fill:p.color, class:'body'}, g);
+      g.addEventListener('click', () => setFocus(p.name));
       p._g = g; p._R = R;
     });
-    hiddenNote.textContent = hidden.length
+    noteText.textContent = hidden.length
       ? hidden.join(' · ') + ' 궤도는 화면 밖 — [전체 보기]를 누르세요'
-      : '';
-    renderSim();
+      : st.zoom === 'all' ? '전체 보기에서는 궤도 사이 간격을 실제보다 좁혀 그렸습니다' : '';
   }
   function renderSim(){
     activePlanets().forEach(p => {
+      if(p._lap) p._lap.textContent = (st.t / p.P).toFixed(1) + '바퀴';
       if(!p._g) return;
       const ang = 2*Math.PI * st.t / p.P;    // 시작: 오른쪽(+x) 정렬, 반시계
       const x = CX + p._R * Math.cos(ang), y = CY - p._R * Math.sin(ang);
@@ -1103,73 +1591,29 @@ const T3 = (() => {
     activePlanets().forEach(p => {
       const a3 = p.a**3, P2 = p.P**2;
       const tr = document.createElement('tr');
-      if(p.isVirtual) tr.className = 'virtual';
-      tr.innerHTML = `<td>${p.name}</td><td>${fmt(p.a,3)}</td><td>${fmt(p.P,3)}</td>`+
+      tr.className = (p.isVirtual ? 'virtual ' : '') + (st.focus === p.name ? 'focus' : '');
+      tr.style.setProperty('--pc', p.color);
+      tr.innerHTML = `<td><b>${p.name}</b><small></small></td><td>${fmt(p.a,3)}</td><td>${fmt(p.P,3)}</td>`+
         `<td>${fmtAuto(a3)}</td><td>${fmtAuto(P2)}</td><td class="big">${fmt(a3/P2,2)}</td>`;
+      p._lap = tr.querySelector('small');     // 공전 횟수(바퀴)는 renderSim 이 채움
+      tr.addEventListener('click', () => setFocus(p.name));
       tb.appendChild(tr);
     });
-    renderGraph();
   }
-  // ---- 체크박스 ----
-  const checks = $('t3checks');
-  PLANETS.forEach((p, i) => {
-    const lab = document.createElement('label');
-    lab.className = 'chk';
-    lab.innerHTML = `<input type="checkbox" ${p.on?'checked':''}> <span style="color:${p.color};font-weight:700">●</span>${p.name}`;
-    lab.querySelector('input').addEventListener('change', ev => {
-      p.on = ev.target.checked;
-      rebuildOrbits(); renderTable();
-    });
-    checks.appendChild(lab);
-  });
-  // ---- 가상 행성 ----
-  function updateVirtual(a){
-    const P = Math.sqrt(a**3);
-    st.virtual = {name:'가상 행성', a, P, color:'#9C36B5', r:8, on:true, isVirtual:true};
-    $('t3vaLab').textContent = fmt(a, 1);
-    $('t3vP').textContent = fmt(P, 1) + '년';
-    if(st.zoom === 'in' && a > 1.6){   // 내행성 화면 밖이면 전체 보기로 자동 전환
-      st.zoom = 'all';
-      $('t3zoomAll').classList.add('active'); $('t3zoomIn').classList.remove('active');
-    }
-    rebuildOrbits(); renderTable();
-  }
-  $('t3addVirtual').addEventListener('click', () => {
-    const on = !st.virtual;
-    if(on){
-      $('t3virtualCtl').style.display = '';
-      $('t3addVirtual').textContent = '－ 가상 행성 제거';
-      $('t3addVirtual').classList.add('on');
-      updateVirtual(parseFloat($('t3vaSlider').value));
-    } else {
-      st.virtual = null;
-      $('t3virtualCtl').style.display = 'none';
-      $('t3addVirtual').textContent = '＋ 가상 행성 추가';
-      $('t3addVirtual').classList.remove('on');
-      rebuildOrbits(); renderTable();
-    }
-  });
-  $('t3vaSlider').addEventListener('input', ev => updateVirtual(parseFloat(ev.target.value)));
-  // ---- 줌 ----
-  $('t3zoomIn').addEventListener('click', () => { st.zoom='in';
-    $('t3zoomIn').classList.add('active'); $('t3zoomAll').classList.remove('active'); rebuildOrbits(); });
-  $('t3zoomAll').addEventListener('click', () => { st.zoom='all';
-    $('t3zoomAll').classList.add('active'); $('t3zoomIn').classList.remove('active'); rebuildOrbits(); });
   // ---- 그래프 (P² vs a³ 로그-로그) ----
-  const gsvg = document.getElementById('svg3g');
   function renderGraph(){
     gsvg.innerHTML = '';
-    const L = 62, R = 460, T = 18, B = 340;   // 그림 영역
+    const L = 58, R = 462, T = 14, B = 300;   // 그림 영역
     const dec0 = -2, dec1 = 5;                 // 10^-2 ~ 10^5
     const X = v => L + (Math.log10(v) - dec0) / (dec1 - dec0) * (R - L);
     const Y = v => B - (Math.log10(v) - dec0) / (dec1 - dec0) * (B - T);
     // 격자 + 눈금
     for(let d = dec0; d <= dec1; d++){
       const v = Math.pow(10, d);
-      el('line', {x1:X(v), y1:T, x2:X(v), y2:B, stroke:'#EFF1F4','stroke-width':1}, gsvg);
-      el('line', {x1:L, y1:Y(v), x2:R, y2:Y(v), stroke:'#EFF1F4','stroke-width':1}, gsvg);
-      const tx = el('text', {x:X(v), y:B+18, 'text-anchor':'middle','font-size':'12px', fill:'#5C636E'}, gsvg);
-      const ty = el('text', {x:L-8, y:Y(v)+4, 'text-anchor':'end','font-size':'12px', fill:'#5C636E'}, gsvg);
+      el('line', {x1:X(v), y1:T, x2:X(v), y2:B, class:'g-grid'}, gsvg);
+      el('line', {x1:L, y1:Y(v), x2:R, y2:Y(v), class:'g-grid'}, gsvg);
+      const tx = el('text', {x:X(v), y:B+18, 'text-anchor':'middle', class:'g-tick'}, gsvg);
+      const ty = el('text', {x:L-8, y:Y(v)+4, 'text-anchor':'end', class:'g-tick'}, gsvg);
       const sup = d === 0 ? '1' : d === 1 ? '10' : null;
       if(sup){ tx.textContent = sup; ty.textContent = sup; }
       else {
@@ -1177,43 +1621,111 @@ const T3 = (() => {
         ty.innerHTML = `10<tspan dy="-5" font-size="9">${d<0?'−'+(-d):d}</tspan>`;
       }
     }
-    el('line', {x1:L, y1:B, x2:R, y2:B, stroke:'#868E96','stroke-width':1.5}, gsvg);
-    el('line', {x1:L, y1:T, x2:L, y2:B, stroke:'#868E96','stroke-width':1.5}, gsvg);
-    const xl = el('text', {x:(L+R)/2, y:B+38, 'text-anchor':'middle','font-size':'14px', fill:'#1F2328','font-weight':'600'}, gsvg);
+    el('line', {x1:L, y1:B, x2:R, y2:B, class:'g-axis'}, gsvg);
+    el('line', {x1:L, y1:T, x2:L, y2:B, class:'g-axis'}, gsvg);
+    const xl = el('text', {x:R - 6, y:B - 9, 'text-anchor':'end', class:'g-title svglabel sm'}, gsvg);
     xl.textContent = 'a³ (AU³)';
-    const yl = el('text', {x:14, y:T+8, 'font-size':'14px', fill:'#1F2328','font-weight':'600'}, gsvg);
+    const yl = el('text', {x:L + 9, y:T + 16, class:'g-title svglabel sm'}, gsvg);
     yl.textContent = 'P² (년²)';
     // 기울기 1 직선 (P² = a³)
-    el('line', {x1:X(1e-2), y1:Y(1e-2), x2:X(1e5), y2:Y(1e5), stroke:'#FA5252','stroke-width':2}, gsvg);
-    const sl = el('text', {x:X(2e3), y:Y(2e3) - 14, 'text-anchor':'middle','font-size':'13.5px',
-                           fill:'#FA5252','font-weight':'700', class:'svglabel',
-                           transform:`rotate(-39 ${X(2e3)} ${Y(2e3)-14})`}, gsvg);
+    el('line', {x1:X(1e-2), y1:Y(1e-2), x2:X(1e5), y2:Y(1e5), class:'g-line'}, gsvg);
+    const ang = -Math.atan2(B - T, R - L) * 180 / Math.PI;
+    const sl = el('text', {x:X(2e3), y:Y(2e3) - 14, 'text-anchor':'middle', class:'svglabel g-linelab',
+                           transform:`rotate(${ang.toFixed(1)} ${X(2e3)} ${Y(2e3)-14})`}, gsvg);
     sl.textContent = '기울기 1 → P² ∝ a³';
+    // 강조한 행성: 두 축까지 안내선
+    const act = activePlanets();
+    const fp = act.find(p => p.name === st.focus);
+    if(fp){
+      const x = X(fp.a**3), y = Y(fp.P**2);
+      el('path', {d:`M${x},${B}L${x},${y}L${L},${y}`, class:'g-guide'}, gsvg);
+    }
     // 행성 점
-    activePlanets().forEach(p => {
-      const a3 = p.a**3, P2 = p.P**2;
-      el('circle', {cx:X(a3), cy:Y(P2), r:5.5, fill:p.color, stroke:'#fff','stroke-width':1.5}, gsvg);
-      const t = el('text', {x:X(a3)+9, y:Y(P2)-6, 'font-size':'12.5px', fill:'#1F2328',
-                            class:'svglabel', 'font-weight':'500'}, gsvg);
+    act.forEach(p => {
+      const a3 = p.a**3, P2 = p.P**2, f = p === fp;
+      const c = el('circle', {cx:X(a3), cy:Y(P2), r:f ? 7.5 : 5.5, fill:p.color, class:'g-pt'}, gsvg);
+      c.addEventListener('click', () => setFocus(p.name));
+      const t = el('text', {x:X(a3)+9, y:Y(P2)+14, class:'svglabel sm'}, gsvg);
       t.textContent = p.name;
     });
+    $('t3gcap').style.display = fp ? '' : 'none';
+    if(fp) $('t3gcap').innerHTML = `<b>${fp.name}</b>: a³ = ${fmtAuto(fp.a**3)}, P² = ${fmtAuto(fp.P**2)} → a³/P² = <b>${fmt(fp.a**3/fp.P**2, 2)}</b>`;
   }
+  // 선택·보기·강조가 바뀌면 무대·표·그래프를 함께 다시 그림
+  function refresh(){
+    if(st.focus && !activePlanets().some(p => p.name === st.focus)) st.focus = null;
+    setView(svg, COMPACT ? '56 14 648 632' : '0 0 760 660');
+    rebuildOrbits(); renderTable(); renderGraph(); renderSim();
+  }
+  function setZoom(z){
+    st.zoom = z;
+    $('t3zoomIn').classList.toggle('active', z === 'in');
+    $('t3zoomAll').classList.toggle('active', z === 'all');
+    refresh();
+  }
+  // ---- 체크박스 ----
+  const checks = $('t3checks');
+  PLANETS.forEach(p => {
+    const lab = document.createElement('label');
+    lab.className = 'chk';
+    lab.innerHTML = `<input type="checkbox" ${p.on?'checked':''}><span class="dot" style="background:${p.color}"></span>${p.name}`;
+    p._chk = lab.querySelector('input');
+    p._chk.addEventListener('change', ev => { p.on = ev.target.checked; refresh(); });
+    checks.appendChild(lab);
+  });
+  // 한 번에 고르기: 지구형(수·금·지·화) / 목성형(목·토·천·해) / 8개 모두
+  document.querySelectorAll('.t3quick').forEach(btn => btn.addEventListener('click', () => {
+    const q = btn.dataset.q;
+    PLANETS.forEach((p, i) => { p.on = q === 'all' || (q === 'inner' ? i < 4 : i >= 4); p._chk.checked = p.on; });
+    setZoom(q === 'inner' && !(st.virtual && st.virtual.a > 1.6) ? 'in' : 'all');
+  }));
+  // ---- 가상 행성 ----
+  function updateVirtual(a){
+    const P = Math.sqrt(a**3);
+    st.virtual = {name:VIRTUAL, a, P, color:'#AE3EC9', r:8, on:true, isVirtual:true};
+    $('t3vaLab').textContent = fmt(a, 1);
+    $('t3vP').textContent = fmt(P, 1) + '년';
+    if(st.zoom === 'in' && a > 1.6) setZoom('all');   // 안쪽 확대 화면 밖이면 전체 보기로 자동 전환
+    else refresh();
+  }
+  $('t3addVirtual').addEventListener('click', () => {
+    const on = !st.virtual;
+    $('t3virtualCtl').style.display = on ? 'flex' : 'none';
+    $('t3addVirtual').textContent = on ? '－ 가상 행성 제거' : '＋ 가상 행성 추가';
+    $('t3addVirtual').classList.toggle('on', on);
+    if(on){ st.focus = VIRTUAL; updateVirtual(parseFloat($('t3vaSlider').value)); }
+    else { st.virtual = null; refresh(); }
+  });
+  $('t3vaSlider').addEventListener('input', ev => updateVirtual(parseFloat(ev.target.value)));
+  // ---- 보기 · 빠르기 ----
+  $('t3zoomIn').addEventListener('click', () => setZoom('in'));
+  $('t3zoomAll').addEventListener('click', () => setZoom('all'));
+  document.querySelectorAll('.t3speed').forEach(btn => btn.addEventListener('click', () => {
+    st.speed = parseFloat(btn.dataset.s); pick('.t3speed', btn);
+    const sec = YEAR_SEC / st.speed;
+    $('t3rate').textContent = (sec >= 1 ? sec.toFixed(0) : sec.toFixed(1)) + '초';
+  }));
   // ---- 재생 ----
   function setPlay(p){
     st.playing = p;
-    $('t3play').textContent = p ? '⏸' : '▶';
+    setPlayBtn($('t3play'), p, '재생', '정지');
   }
   const togglePlay = () => setPlay(!st.playing);
+  const pause = () => setPlay(false);
+  function reset(){ st.t = 0; renderSim(); }
   $('t3play').addEventListener('click', togglePlay);
-  $('t3reset').addEventListener('click', () => { st.t = 0; renderSim(); });
+  $('t3reset').addEventListener('click', reset);
   function tick(dt){
     if(!st.playing) return;
-    st.t += dt / 5;      // 지구 1년 = 5초
+    st.t += dt * st.speed / YEAR_SEC;
     renderSim();
   }
-  rebuildOrbits(); renderTable();
-  return {tick, setPlay, togglePlay};
+  setPlay(false); refresh();
+  return {tick, pause, togglePlay, reset, refresh};
 })();
+
+const MODS = {1:T1, 2:T2, 3:T3};
+compactMQ.addEventListener('change', ev => { COMPACT = ev.matches; T1.refresh(); T2.refresh(); T3.refresh(); });
 
 /* ================================================================
    메인 루프
@@ -1222,9 +1734,7 @@ let lastT = performance.now();
 function loop(now){
   const dt = Math.min((now - lastT) / 1000, 0.05);
   lastT = now;
-  if(tabs.cur === 1) T1.tick(dt);
-  if(tabs.cur === 2) T2.tick(dt);
-  if(tabs.cur === 3) T3.tick(dt);
+  MODS[tabs.cur].tick(dt);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -1236,23 +1746,24 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ================================================================
-   자체 검증 (콘솔에서 __selftest() 실행)
+   자체 검증 (콘솔에서 __selftest() 실행. 열 때 한 번 조용히 돌려 html[data-selfcheck] 에 pass/fail 을 적어 둠)
    ================================================================ */
-window.__selftest = function(){
+window.__selftest = function(quiet){
   const out = [];
-  // 3. 부채꼴 면적 상대 오차 1% 이내 (e=0.6)
-  {
-    const a = 5, e = 0.6, N = 8, dM = 2*Math.PI/N, areas = [];
+  // 3. 부채꼴 면적 상대 오차 1% 이내 (e=0.6, 6·8·12 등분 모두)
+  [6, 8, 12].forEach(N => {
+    const a = 5, e = 0.6, dM = 2*Math.PI/N, areas = [];
     for(let k = 0; k < N; k++) areas.push(polyArea(sectorPolygon(a, e, k*dM, (k+1)*dM, 96)));
     const mean = areas.reduce((x,y)=>x+y,0)/N;
     const dev = Math.max(...areas.map(x=>Math.abs(x-mean)))/mean*100;
-    out.push(['부채꼴 면적 최대 편차(%) < 1', dev.toFixed(4), dev < 1]);
-  }
-  // 4. v근일점/v원일점 = (1+e)/(1−e) = 4.0 (e=0.6)
+    out.push([`부채꼴 ${N}개 면적 최대 편차(%) < 1`, dev.toFixed(4), dev < 1]);
+  });
+  // 4. v근일점/v원일점 = (1+e)/(1−e) = 4.0 (e=0.6), r×v 가 근일점·원일점에서 같음
   {
     const a = 5, e = 0.6;
-    const vp = orbitState(a, e, 0).v, va = orbitState(a, e, Math.PI).v;
-    out.push(['v근/v원 = 4.0 (e=0.6)', (vp/va).toFixed(4), Math.abs(vp/va - 4) < 0.01]);
+    const p = orbitState(a, e, 0), q = orbitState(a, e, Math.PI);
+    out.push(['v근/v원 = 4.0 (e=0.6)', (p.v/q.v).toFixed(4), Math.abs(p.v/q.v - 4) < 0.01]);
+    out.push(['r×v 근일점 = 원일점', (p.r*p.v).toFixed(4)+' / '+(q.r*q.v).toFixed(4), Math.abs(p.r*p.v - q.r*q.v) < 1e-9]);
   }
   // 5. 8행성 a³/P² = 1.00 ± 0.02
   {
@@ -1274,9 +1785,10 @@ window.__selftest = function(){
     }
     out.push(['r₁+r₂ = 2a 불변', maxDev.toExponential(2), maxDev < 1e-9]);
   }
-  out.forEach(([name, val, ok]) => console.log((ok?'✅':'❌') + ' ' + name + ' → ' + val));
+  if(!quiet) out.forEach(([name, val, ok]) => console.log((ok?'✅':'❌') + ' ' + name + ' → ' + val));
   return out.every(o => o[2]);
 };
+document.documentElement.dataset.selfcheck = window.__selftest(true) ? 'pass' : 'fail';
 </script>
 </body>
 </html>
